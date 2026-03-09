@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Living Grammar of Sacred Space — Terma Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@300;400;500&family=Jost:wght@100;200;300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --emerald: #004D40;
+      --emerald-light: #006655;
+      --emerald-pale: #e8f0ee;
+      --gold: #B8860B;
+      --gold-light: #d4a017;
+      --ivory: #F9F7F4;
+      --bg: #FFFFFF;
+      --text: #1A1A1A;
+      --text-muted: #6B6B6B;
+      --border: #E8E4DF;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; cursor: none; }
+    h1, h2, h3, h4 { font-family: 'IM Fell English', serif; font-weight: 400; line-height: 1.15; }
+    .label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+
+    /* Cursor */
+    .cursor { position: fixed; width: 10px; height: 10px; background: var(--emerald); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s ease, background .3s; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid var(--emerald); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s; opacity: .6; }
+
+    /* Reading Progress Bar */
+    .read-progress { position: fixed; top: 0; left: 0; height: 2px; background: linear-gradient(to right, var(--gold-light), var(--gold)); width: 0%; z-index: 9997; transition: width .1s linear; }
+
+    /* Loader */
+    .loader { position: fixed; inset: 0; background: #060e0c; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity .7s ease, visibility .7s ease; pointer-events: none; }
+    .loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo { font-family: 'Cinzel', serif; font-size: 30px; letter-spacing: .12em; color: rgba(245,240,232,.9); text-align: center; }
+    .loader-logo span { color: var(--gold); }
+    .loader-sub { font-size: 9px; letter-spacing: .35em; text-transform: uppercase; color: rgba(245,240,232,.3); margin-top: 10px; text-align: center; }
+    .loader-bar-wrap { width: 80px; height: 1px; background: rgba(255,255,255,.08); margin: 22px auto 0; overflow: hidden; }
+    .loader-bar { height: 100%; background: var(--gold); width: 0; animation: loaderBar .9s ease .2s forwards; }
+    @keyframes loaderBar { to { width: 80px; } }
+
+    /* Page Exit */
+    .page-exit { position: fixed; inset: 0; background: #060e0c; z-index: 8888; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .page-exit.active { opacity: 1; pointer-events: all; }
+
+    /* NAV */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 60px; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Cinzel', serif; font-size: 26px; letter-spacing: .08em; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--emerald); }
+    .nav-links { display: flex; gap: 44px; list-style: none; }
+    .nav-links a { font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: var(--text); text-decoration: none; position: relative; padding-bottom: 3px; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--emerald); transition: width .3s; }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .nav-links a.active { color: var(--emerald); }
+    .nav-utils { display: flex; gap: 24px; align-items: center; }
+    .nav-cart { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--emerald); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .nav-cart-count { background: var(--emerald); color: #fff; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 9px; }
+    .nav-cta { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--bg); background: var(--emerald); padding: 12px 28px; text-decoration: none; transition: background .3s; }
+    .nav-cta:hover { background: var(--emerald-light); }
+
+    /* ── ARTICLE HERO ── */
+    .article-hero {
+      margin-top: 64px;
+      background: #080f0d;
+      padding: 110px 60px 90px;
+      position: relative; overflow: hidden;
+    }
+    .article-hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 55%, rgba(0,77,64,.35) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 20%, rgba(184,134,11,.14) 0%, transparent 50%);
+    }
+    .article-hero-decor {
+      position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+      width: 320px; height: 420px; opacity: .1;
+      background: linear-gradient(145deg, #8B1A2A, #E8601A, #8B3A1A);
+      clip-path: polygon(10% 0%, 90% 5%, 100% 90%, 5% 100%);
+    }
+    .article-hero-inner { position: relative; z-index: 2; max-width: 780px; }
+    .article-breadcrumb { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .06em; color: rgba(245,240,232,.3); margin-bottom: 40px; }
+    .article-breadcrumb a { color: rgba(245,240,232,.35); text-decoration: none; transition: color .3s; }
+    .article-breadcrumb a:hover { color: var(--gold); }
+    .article-breadcrumb-sep { opacity: .35; }
+    .article-category {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 10px; letter-spacing: .22em; text-transform: uppercase;
+      color: var(--gold); border: 1px solid rgba(184,134,11,.3); padding: 7px 16px;
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp 1s ease .3s forwards;
+    }
+    .article-category::before { content: '✦'; font-size: 7px; }
+    .article-title {
+      font-family: 'IM Fell English', serif;
+      font-size: clamp(36px, 5vw, 68px); font-weight: 300;
+      color: rgba(245,240,232,.95); line-height: 1.08;
+      opacity: 0; animation: fadeUp 1.1s ease .5s forwards;
+    }
+    .article-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, #e0ac20, #B8860B, #f0d060, #B8860B);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      animation: goldShimmer 7s ease infinite;
+    }
+    @keyframes goldShimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+    .article-subtitle {
+      font-size: 18px; font-weight: 300; line-height: 1.65;
+      color: rgba(245,240,232,.47); margin-top: 22px;
+      opacity: 0; animation: fadeUp 1s ease .7s forwards;
+    }
+    .article-rule { width: 40px; height: 1px; background: var(--gold); margin: 32px 0; opacity: 0; animation: fadeUp .9s ease .9s forwards; }
+    .article-meta {
+      display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 1s ease 1s forwards;
+    }
+    .article-author-row { display: flex; align-items: center; gap: 12px; }
+    .article-author-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(145deg, #2A5040, #4A8060, #306050);
+      border: 1px solid rgba(184,134,11,.3);
+    }
+    .article-author-name { font-size: 13px; color: rgba(245,240,232,.7); }
+    .article-author-role { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: rgba(245,240,232,.35); margin-top: 2px; }
+    .article-meta-sep { width: 1px; height: 28px; background: rgba(245,240,232,.12); }
+    .article-meta-item { font-size: 11px; letter-spacing: .08em; color: rgba(245,240,232,.38); }
+    .article-meta-item span { color: rgba(245,240,232,.7); }
+
+    /* ── HERO IMAGE ── */
+    .article-hero-img {
+      height: 58vh; min-height: 380px;
+      background: linear-gradient(155deg, #3A1A1A 0%, #8B2A1A 18%, #C04020 38%, #8B3A10 58%, #5A2818 75%, #2A1010 100%);
+      position: relative; overflow: hidden;
+    }
+    .article-hero-img-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(8,15,13,.45) 0%, transparent 35%, transparent 65%, rgba(8,15,13,.3) 100%);
+    }
+    .article-hero-img-caption {
+      position: absolute; bottom: 28px; right: 36px;
+      font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(245,240,232,.4);
+    }
+
+    /* ── ARTICLE BODY ── */
+    .article-body { max-width: 740px; margin: 0 auto; padding: 90px 40px; }
+
+    .article-body p { font-size: 17px; line-height: 1.92; color: #2A2A2A; margin-bottom: 28px; font-weight: 300; }
+    .article-body h2 { font-size: clamp(26px, 3vw, 36px); margin: 60px 0 24px; color: var(--text); font-weight: 400; }
+    .article-body h3 { font-size: 22px; font-style: italic; margin: 48px 0 18px; color: var(--text); font-weight: 400; }
+
+    /* Drop cap */
+    .article-opening::first-letter {
+      font-family: 'IM Fell English', serif;
+      font-size: 4.8em; font-weight: 400; float: left;
+      line-height: .78; margin-right: 10px; margin-top: 8px;
+      color: var(--emerald);
+    }
+
+    /* Pull quote */
+    .pull-quote {
+      margin: 60px -40px; padding: 52px 60px;
+      background: #080f0d; position: relative; overflow: hidden;
+    }
+    .pull-quote-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 50%, rgba(0,77,64,.25) 0%, transparent 65%); }
+    .pull-quote-mark {
+      font-family: 'IM Fell English', serif; font-size: 110px;
+      color: var(--gold); opacity: .1; position: absolute; top: 0; left: 24px; line-height: .8;
+    }
+    .pull-quote-text {
+      font-family: 'IM Fell English', serif;
+      font-size: clamp(22px, 2.8vw, 30px); font-style: italic;
+      color: rgba(245,240,232,.9); line-height: 1.5;
+      font-weight: 300; position: relative; z-index: 1;
+    }
+    .pull-quote-attr {
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+      color: rgba(245,240,232,.32); margin-top: 24px; position: relative; z-index: 1;
+    }
+
+    /* Sub-image */
+    .article-sub-img {
+      margin: 60px -40px;
+      height: 40vh; min-height: 260px;
+      background: linear-gradient(145deg, #1A2A3A 0%, #2A5080 25%, #4A80B0 50%, #305070 75%, #0A1A2A 100%);
+      position: relative; overflow: hidden;
+    }
+    .article-sub-img-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, rgba(8,15,13,.6) 100%); }
+    .article-sub-img-caption { position: absolute; bottom: 20px; left: 36px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: rgba(245,240,232,.38); }
+
+    /* Key fact box */
+    .fact-box {
+      margin: 48px 0; padding: 32px 36px;
+      border: 1px solid var(--border); background: var(--ivory);
+      position: relative;
+    }
+    .fact-box::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--gold); }
+    .fact-box-label { font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; display: block; }
+    .fact-box p { font-size: 14px; line-height: 1.8; color: var(--text-muted); margin-bottom: 0; }
+
+    /* Inline gold rule */
+    .article-divider { width: 40px; height: 1px; background: var(--gold); margin: 48px 0; }
+
+    /* ── ARTICLE FOOTER ── */
+    .article-footer-meta { max-width: 740px; margin: 0 auto; padding: 0 40px 60px; }
+    .article-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 40px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+    .article-tag { font-size: 10px; letter-spacing: .15em; text-transform: uppercase; border: 1px solid var(--border); color: var(--text-muted); padding: 7px 16px; transition: all .3s; text-decoration: none; cursor: none; }
+    .article-tag:hover { border-color: var(--emerald); color: var(--emerald); }
+
+    /* Author card */
+    .author-card { display: grid; grid-template-columns: 80px 1fr; gap: 28px; align-items: center; padding: 36px 40px; background: var(--ivory); border: 1px solid var(--border); margin: 0 40px 80px; }
+    .author-avatar-large {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: linear-gradient(145deg, #2A5040, #4A8060, #306050);
+      border: 2px solid rgba(184,134,11,.2);
+      flex-shrink: 0;
+    }
+    .author-card-label { font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .author-card-name { font-family: 'IM Fell English', serif; font-size: 22px; margin-bottom: 10px; font-weight: 400; }
+    .author-card-bio { font-size: 13px; line-height: 1.75; color: var(--text-muted); }
+
+    /* ── RELATED ARTICLES ── */
+    .related-section { padding: 100px 60px; background: var(--ivory); border-top: 1px solid var(--border); }
+    .related-inner { max-width: 1200px; margin: 0 auto; }
+    .related-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 52px; }
+    .related-header .label { display: block; margin-bottom: 10px; }
+    .related-header h2 { font-size: clamp(26px, 2.8vw, 38px); font-weight: 300; }
+    .related-all-link { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: var(--emerald); text-decoration: none; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .related-all-link::after { content: '→'; transition: transform .3s; }
+    .related-all-link:hover::after { transform: translateX(4px); }
+    .related-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+    .related-card { text-decoration: none; color: inherit; display: block; cursor: none; }
+    .related-card-img { aspect-ratio: 16/10; overflow: hidden; margin-bottom: 20px; }
+    .related-card-img-fill { width: 100%; height: 100%; transition: transform .7s ease; }
+    .related-card:hover .related-card-img-fill { transform: scale(1.06); }
+    .rc1 { background: linear-gradient(145deg, #1A3A5C, #2A6090, #4A90C0, #1A5080, #0A2A4A); }
+    .rc2 { background: linear-gradient(145deg, #2A5C1A, #4A9030, #8AC040, #3A7020, #1A3A10); }
+    .rc3 { background: linear-gradient(145deg, #3A2A1A, #7A5020, #B08020, #706018, #2A1E08); }
+    .related-card-cat { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    .related-card-title { font-family: 'IM Fell English', serif; font-size: 21px; font-weight: 400; line-height: 1.3; margin-bottom: 10px; }
+    .related-card-excerpt { font-size: 13px; line-height: 1.75; color: var(--text-muted); }
+    .related-card-meta { display: flex; gap: 12px; margin-top: 14px; font-size: 11px; color: var(--text-muted); }
+    .related-card-read { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--emerald); margin-top: 14px; }
+    .related-card-read::after { content: '→'; transition: transform .3s; }
+    .related-card:hover .related-card-read::after { transform: translateX(4px); }
+
+    /* ── NEWSLETTER ── */
+    .nl-section { padding: 100px 60px; background: var(--bg); border-top: 1px solid var(--border); }
+    .nl-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; max-width: 1100px; margin: 0 auto; }
+    .nl-text .label { display: block; margin-bottom: 14px; }
+    .nl-text h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 300; line-height: 1.2; }
+    .nl-text p { font-size: 14px; color: var(--text-muted); line-height: 1.85; margin-top: 18px; }
+    .nl-rule { width: 40px; height: 1px; background: var(--gold); margin: 16px 0 0; }
+    .nl-form { display: flex; }
+    .nl-input { flex: 1; padding: 16px 22px; border: 1px solid var(--border); font-family: 'Jost', sans-serif; font-size: 13px; background: var(--bg); outline: none; transition: border-color .3s; }
+    .nl-input:focus { border-color: var(--emerald); }
+    .nl-btn { padding: 16px 30px; background: var(--emerald); color: #fff; border: none; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: none; font-family: 'Jost', sans-serif; transition: background .3s; }
+    .nl-btn:hover { background: var(--emerald-light); }
+    .nl-note { font-size: 11px; color: var(--text-muted); margin-top: 12px; }
+
+    /* ── FOOTER ── */
+    footer { background: var(--text); color: rgba(245,240,232,.5); padding: 80px 60px 40px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; padding-bottom: 60px; border-bottom: 1px solid rgba(245,240,232,.08); }
+    .footer-brand p { font-size: 13px; line-height: 1.8; color: rgba(245,240,232,.38); margin-top: 16px; }
+    .footer-col h4 { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-col ul li a { font-size: 13px; color: rgba(245,240,232,.42); text-decoration: none; transition: color .3s; }
+    .footer-col ul li a:hover { color: rgba(245,240,232,.82); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 36px; }
+    .footer-copy { font-size: 11px; color: rgba(245,240,232,.22); letter-spacing: .05em; }
+    .footer-socials { display: flex; gap: 24px; }
+    .footer-socials a { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(245,240,232,.32); text-decoration: none; transition: color .3s; }
+    .footer-socials a:hover { color: var(--gold); }
+
+    /* Animations */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .22s; }
+    .reveal-delay-3 { transition-delay: .34s; }
+  </style>
+</head>
+<body>
+
+  <div class="read-progress" id="readProgress"></div>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <div class="page-exit" id="pageExit"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">T<span>erma</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="collection.html">Collections</a></li>
+      <li><a href="artists.html">Artists</a></li>
+      <li><a href="about-art.html">About Art</a></li>
+      <li><a href="atelier.html">Atelier</a></li>
+      <li><a href="blog.html" class="active">Blog</a></li>
+    </ul>
+    <div class="nav-utils">
+      <a href="cart.html" class="nav-cart">Cart <span class="nav-cart-count">2</span></a>
+      <a href="get-involved.html" class="nav-cta">Get Involved</a>
+    </div>
+  </nav>
+
+  <!-- ── ARTICLE HERO ── -->
+  <header class="article-hero">
+    <div class="article-hero-bg"></div>
+    <div class="article-hero-decor"></div>
+    <div class="article-hero-inner">
+      <div class="article-breadcrumb">
+        <a href="index.html">Home</a>
+        <span class="article-breadcrumb-sep">›</span>
+        <a href="blog.html">Journal</a>
+        <span class="article-breadcrumb-sep">›</span>
+        <span>The Living Grammar</span>
+      </div>
+      <div class="article-category">Lhazo · Sacred Painting</div>
+      <h1 class="article-title">The Living Grammar<br>of <em>Sacred Space</em></h1>
+      <p class="article-subtitle">Inside the studio of Karma Tshering, where Thangka paintings are created using an unbroken thousand-year tradition — and what it means to paint a deity into existence</p>
+      <div class="article-rule"></div>
+      <div class="article-meta">
+        <div class="article-author-row">
+          <div class="article-author-avatar"></div>
+          <div>
+            <div class="article-author-name">Sonam Wangchuk</div>
+            <div class="article-author-role">Contributing Editor · Terma Journal</div>
+          </div>
+        </div>
+        <div class="article-meta-sep"></div>
+        <div class="article-meta-item"><span>February 12, 2026</span></div>
+        <div class="article-meta-sep"></div>
+        <div class="article-meta-item">9 min read</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO IMAGE -->
+  <div class="article-hero-img">
+    <div class="article-hero-img-overlay"></div>
+    <div class="article-hero-img-caption">Karma Tshering at work · Thimphu, Bhutan, 2025</div>
+  </div>
+
+  <!-- ── ARTICLE BODY ── -->
+  <article>
+    <div class="article-body">
+
+      <p class="article-opening">The first thing you notice, entering Karma Tshering's studio, is that it does not smell like paint. It smells like something older — like stone ground into dust, like mineral and time. The scent comes from the pigments laid out on a low wooden table the length of a door: small ceramic bowls of lapis lazuli blue, malachite green, vermillion red, and gold so fine it moves when you breathe near it.</p>
+
+      <p>This is Lhazo — one of the thirteen sacred arts of Zorig Chusum, the complete system of traditional Bhutanese knowledge. In English we call it Thangka painting, but the translation misses something. A Thangka is not merely a painting. It is, in the belief of those who create and use them, a <em>mind</em> — a visualisation support that, once consecrated, houses the deity it depicts. The painter is not the author of the work. He is the architect of an inhabitable space.</p>
+
+      <h2>The Grammar Before the Pigment</h2>
+
+      <p>Karma Tshering begins every work the same way he began his training, at seven years old: with the iconometric grid. He draws it in dry brush on the primed cotton canvas — a precise lattice of intersecting lines that maps out the proportions of the deity to be depicted. Every measurement is sacred and fixed: the distance from the hairline to the chin, from the shoulder to the earth. These are not aesthetic choices. They are canonical specifications, unchanged for centuries, transmitted in handwritten texts from teacher to student in an unbroken chain.</p>
+
+      <p>"If I move a deity's eye by two millimetres from where it should be, the painting is not wrong," he told me, looking up from the drawing. "It is incomplete. A house cannot be inhabited if the door is not where a door should be."</p>
+
+      <div class="fact-box">
+        <span class="fact-box-label">The Thirteen Arts of Zorig Chusum</span>
+        <p>Bhutan's complete system of traditional knowledge encompasses thirteen arts: Lhazo (sacred painting), Jimzo (bronze casting), Shingzo (carpentry), Parzo (carving), Lugzo (casting), Trozo (needlework), Tsharzo (bamboo weaving), Khagzo (paper-making), Thagzo (weaving), Tshemzo (embroidery), Garzo (blacksmithing), Dezo (paper production), and Yozo (cane weaving). Each has its own masters, texts, and transmission lineages.</p>
+      </div>
+
+      <h2>Pigments That Require No Synthetic Intermediary</h2>
+
+      <p>The preparation of pigments is itself a meditative practice. Lapis lazuli — the deep blue that appears in the robes, halos, and sky fields of nearly every Bhutanese Thangka — arrives as raw stone from Afghanistan. Karma Tshering grinds it by hand on a flat stone over several days, using water to gradually reduce it to the consistency of very fine powder. He tests the grind by rubbing a small amount between thumb and forefinger. No instrument measures this; only the accumulated sensitivity of thirty years of practice can read the texture correctly.</p>
+
+      <p>Gold leaf — applied in the final stages to outlines, ornaments, and halos — is sourced from a single supplier in Nepal whose family has provided Bhutanese painters for four generations. The gold is applied with a brush made from a single long hair, following the technique described in 17th-century painting manuals that Karma Tshering keeps in a wooden box beside his table.</p>
+
+      <div class="pull-quote">
+        <div class="pull-quote-bg"></div>
+        <div class="pull-quote-mark">&ldquo;</div>
+        <p class="pull-quote-text">The gold is the last thing applied and the first thing seen. But it is not ornamentation. It is the light that the deity emits. If it is wrong — if the pressure or the angle is wrong — you can see it immediately. There is no forgiveness in gold.</p>
+        <div class="pull-quote-attr">— Karma Tshering, Thimphu, 2025</div>
+      </div>
+
+      <h3>Prayer as Technique</h3>
+
+      <p>What distinguishes Karma Tshering's practice from what might otherwise be called craft mastery is this: throughout the painting process, he recites mantras. Not occasionally or at the beginning and end of a session, but continuously — a low, inaudible whisper that runs beneath the work like an undertone.</p>
+
+      <p>He learned this practice from his grandfather, who learned it from his, in a pedagogical line extending back to the 18th century. The belief is not symbolic: the prayers are understood to enter the work materially, accumulating inside the paint layers, so that by the time the final consecration is performed by a lama, the painting is already, in some sense, alive.</p>
+
+      <p>"A collector should understand what they are acquiring," he said, pausing his brush. "It is not a painting of a deity. It is a house the deity has agreed to occupy. The collector's obligation is custodial — maintenance, respect, proper placement. They are not owners. They are caretakers."</p>
+
+      <div class="article-divider"></div>
+
+      <h2>The Economics of Sacred Time</h2>
+
+      <p>In thirty years, Karma Tshering has completed fewer than forty major works. The current piece — a grand-format Vajradhara, the primordial Buddha of Vajrayana Buddhism — has been in progress for fourteen months. By the time it is complete, it will represent more than two thousand hours of work. At USD 4,800, the economics are, by any commercial measure, irrational. He is aware of this.</p>
+
+      <p>"There is a figure below which a work cannot be sold and remain sacred," he said. "Not because of the money — money is not sacred. But because the price signals the value, and the value signals the obligation. If someone pays ten dollars for a Thangka, they do not understand what they hold. The price is a reminder."</p>
+
+    </div>
+
+    <!-- SUB-IMAGE -->
+    <div class="article-sub-img" style="margin:0 60px;">
+      <div class="article-sub-img-overlay"></div>
+      <div class="article-sub-img-caption">Lapis lazuli pigment preparation · Tshering Studio, 2025</div>
+    </div>
+
+    <div class="article-body">
+
+      <h2>The Future of a Tradition That Has Never Sought Modernity</h2>
+
+      <p>Karma Tshering has one student. A young man from Punakha, twenty-two years old, who has been with him for three years and is still drawing grids. He will not touch pigment for another year at least.</p>
+
+      <p>This pace of transmission is not imposed by conservatism. It is the pace at which the tradition has always taught itself — not because the information is complex, but because the formation of a painter who can perform the work correctly takes that long. Technique can be learned quickly. The dispositions required to use the technique correctly — patience, humility, ritual attentiveness — cannot be rushed.</p>
+
+      <p>Across Bhutan, the thirteen arts face the quiet pressure of economic rationality. Young people migrate to urban employment. The arts that survive are those with markets: weaving, woodcarving. The arts that require more years to learn than they produce in income are disappearing.</p>
+
+      <p>Terma exists, in part, because Karma Tshering and artists like him cannot afford to exist without it. The international collecting market — when it understands what it is buying — can sustain what domestic demand alone cannot. A Thangka sold to a collector in Zurich or Seoul funds three more months of a student's training in Thimphu. The transaction is financial. The consequence is civilisational.</p>
+
+      <p>When I left the studio, just before evening prayer, he was mixing a new batch of malachite. The studio was quiet except for the low continuous sound of stone on stone, and beneath it, if you were still enough to hear it, the barely audible sound of a prayer.</p>
+
+    </div>
+  </article>
+
+  <!-- ARTICLE FOOTER META -->
+  <div class="article-footer-meta">
+    <div class="article-tags">
+      <a href="blog.html" class="article-tag">Lhazo</a>
+      <a href="blog.html" class="article-tag">Sacred Painting</a>
+      <a href="blog.html" class="article-tag">Zorig Chusum</a>
+      <a href="blog.html" class="article-tag">Thangka</a>
+      <a href="blog.html" class="article-tag">Artisan Profile</a>
+      <a href="blog.html" class="article-tag">Bhutan</a>
+    </div>
+  </div>
+
+  <!-- AUTHOR CARD -->
+  <div class="author-card" style="max-width:740px;margin:0 auto 80px;">
+    <div class="author-avatar-large"></div>
+    <div>
+      <div class="author-card-label">Written by</div>
+      <div class="author-card-name">Sonam Wangchuk</div>
+      <p class="author-card-bio">Contributing editor for the Terma Journal and researcher in Bhutanese cultural heritage. He has followed the Zorig Chusum tradition for twelve years, travelling between Thimphu, Paro, and Punakha to document living practitioners.</p>
+    </div>
+  </div>
+
+  <!-- ── RELATED ARTICLES ── -->
+  <section class="related-section">
+    <div class="related-inner">
+      <div class="related-header reveal">
+        <div>
+          <span class="label">Continue Reading</span>
+          <h2>More from the Journal</h2>
+        </div>
+        <a href="blog.html" class="related-all-link">All Articles</a>
+      </div>
+      <div class="related-grid">
+        <a href="blog-post.html" class="related-card reveal reveal-delay-1" style="text-decoration:none;color:inherit;">
+          <div class="related-card-img"><div class="related-card-img-fill rc1"></div></div>
+          <div class="related-card-cat">Jimzo · Sculpture</div>
+          <h3 class="related-card-title">The Weight of Devotion: Bronze Casting in the Dragon Kingdom</h3>
+          <p class="related-card-excerpt">Inside the lost-wax foundry of Dorji Wangchuk, where sacred bronzes are made the way they have been made for 600 years.</p>
+          <div class="related-card-meta"><span>January 28, 2026</span><span>·</span><span>7 min</span></div>
+          <span class="related-card-read">Read Article</span>
+        </a>
+        <a href="blog-post.html" class="related-card reveal reveal-delay-2" style="text-decoration:none;color:inherit;">
+          <div class="related-card-img"><div class="related-card-img-fill rc2"></div></div>
+          <div class="related-card-cat">Thagzo · Weaving</div>
+          <h3 class="related-card-title">Kishuthara: The Silk That Is Only Worn at Court</h3>
+          <p class="related-card-excerpt">The ikat-dyed silk fabric reserved for royal audiences and sacred festivals takes three months to weave — and a lifetime to master.</p>
+          <div class="related-card-meta"><span>January 5, 2026</span><span>·</span><span>8 min</span></div>
+          <span class="related-card-read">Read Article</span>
+        </a>
+        <a href="blog-post.html" class="related-card reveal reveal-delay-3" style="text-decoration:none;color:inherit;">
+          <div class="related-card-img"><div class="related-card-img-fill rc3"></div></div>
+          <div class="related-card-cat">Collecting</div>
+          <h3 class="related-card-title">What It Means to Own a Sacred Object</h3>
+          <p class="related-card-excerpt">A Thangka is not a painting of a deity. It is, in the tradition that produces them, a house the deity has agreed to occupy. What does that mean for the collector?</p>
+          <div class="related-card-meta"><span>December 18, 2025</span><span>·</span><span>6 min</span></div>
+          <span class="related-card-read">Read Article</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── NEWSLETTER ── -->
+  <section class="nl-section">
+    <div class="nl-inner">
+      <div class="reveal-left">
+        <span class="label">Stay Informed</span>
+        <h2>Subscribe to the<br>Terma Journal</h2>
+        <div class="nl-rule"></div>
+        <p>New essays on Bhutanese art, artisan profiles, and collecting insights — delivered to your inbox once a month. No noise, only depth.</p>
+      </div>
+      <div class="reveal-right">
+        <div class="nl-form">
+          <input type="email" class="nl-input" placeholder="Your email address">
+          <button class="nl-btn">Subscribe</button>
+        </div>
+        <p class="nl-note">Monthly dispatch. No spam. Unsubscribe anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="color:rgba(245,240,232,.9)">T<span style="color:var(--gold)">erma</span></a>
+        <p>Luxury Bhutanese traditional arts and crafts. Showcasing the sacred thirteen art forms of Zorig Chusum to discerning collectors worldwide.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="collection.html">Collections</a></li>
+          <li><a href="artists.html">Artists</a></li>
+          <li><a href="about-art.html">About Art</a></li>
+          <li><a href="atelier.html">Atelier</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Collect</h4>
+        <ul>
+          <li><a href="collection.html">New Arrivals</a></li>
+          <li><a href="collection.html">Thangka Paintings</a></li>
+          <li><a href="collection.html">Sculptures</a></li>
+          <li><a href="collection.html">Textiles</a></li>
+          <li><a href="collection.html">Ceramics</a></li>
+          <li><a href="collection.html">Exclusive Access</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping & Returns</a></li>
+          <li><a href="#">Authentication</a></li>
+          <li><a href="#">Care Guide</a></li>
+          <li><a href="get-involved.html">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Terma. All rights reserved. Kingdom of Bhutan.</p>
+      <div class="footer-socials">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Pinterest</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => { setTimeout(() => document.getElementById('loader').classList.add('hidden'), 400); });
+
+    // Reading progress bar
+    const progressBar = document.getElementById('readProgress');
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrolled = window.scrollY / docHeight;
+      progressBar.style.width = (scrolled * 100) + '%';
+    });
+
+    // Cursor
+    const cursor = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+    function animateRing() { rx += (mx - rx) * .12; ry += (my - ry) * .12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing); }
+    animateRing();
+    document.querySelectorAll('a, button, .related-card').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; cursor.style.background = 'var(--gold)'; ring.style.width = '60px'; ring.style.height = '60px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursor.style.background = 'var(--emerald)'; ring.style.width = '36px'; ring.style.height = '36px'; });
+    });
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: .1, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+    // Page exit
+    document.querySelectorAll('a[href]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || this.getAttribute('target') === '_blank') return;
+        e.preventDefault();
+        document.getElementById('pageExit').classList.add('active');
+        setTimeout(() => { window.location.href = href; }, 460);
+      });
+    });
+  </script>
+</body>
+</html>

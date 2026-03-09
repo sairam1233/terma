@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Get Involved — Terma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@300;400;500&family=Jost:wght@100;200;300;400&display=swap" rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --emerald: #004D40;
+      --emerald-light: #006655;
+      --emerald-pale: #e8f0ee;
+      --gold: #B8860B;
+      --ivory: #F9F7F4;
+      --bg: #FFFFFF;
+      --text: #1A1A1A;
+      --text-muted: #6B6B6B;
+      --border: #E8E4DF
+    }
+
+    html {
+      scroll-behavior: smooth
+    }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: 'IM Fell English', serif;
+      font-weight: 400;
+      line-height: 1.15
+    }
+
+    .label {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text-muted)
+    }
+
+    .cursor {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: var(--emerald);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform .1s ease, background .3s
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--emerald);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width .3s, height .3s;
+      opacity: .6
+    }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(255, 255, 255, .96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border)
+    }
+
+    .nav-logo {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      letter-spacing: .08em;
+      color: var(--text);
+      text-decoration: none
+    }
+
+    .nav-logo span {
+      color: var(--emerald)
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 44px;
+      list-style: none
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      position: relative;
+      padding-bottom: 3px
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--emerald);
+      transition: width .3s
+    }
+
+    .nav-links a:hover::after,
+    .nav-links a.active::after {
+      width: 100%
+    }
+
+    .nav-links a.active {
+      color: var(--emerald)
+    }
+
+    
+    .nav-utils { display: flex; gap: 24px; align-items: center; }
+    .nav-cart { font-family: 'Jost', sans-serif; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--emerald); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color 0.5s; }
+    .nav-cart-count { background: var(--emerald); color: #fff; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 9px; transition: background 0.5s; }
+
+    .nav-cta {
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--bg);
+      background: var(--emerald);
+      padding: 12px 28px;
+      text-decoration: none;
+      transition: background .3s
+    }
+
+    .nav-cta:hover {
+      background: var(--emerald-light)
+    }
+
+    .loader {
+      position: fixed;
+      inset: 0;
+      background: var(--text);
+      z-index: 9999;
+      transition: opacity .6s ease, visibility .6s ease;
+      pointer-events: none
+    }
+
+    .loader.hidden {
+      opacity: 0;
+      visibility: hidden
+    }
+
+    .page-exit {
+      position: fixed;
+      inset: 0;
+      background: var(--text);
+      z-index: 8888;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .45s ease
+    }
+
+    .page-exit.active {
+      opacity: 1;
+      pointer-events: all
+    }
+
+    @keyframes loaderBar {
+      to {
+        width: 120px
+      }
+    }
+
+    /* Hero */
+    .page-hero {
+      margin-top: 64px;
+      background: var(--text);
+      padding: 100px 60px 80px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 15% 50%, rgba(0, 77, 64, .35) 0%, transparent 55%), radial-gradient(ellipse at 85% 20%, rgba(184, 134, 11, .12) 0%, transparent 50%)
+    }
+
+    .hero-visual {
+      position: absolute;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 280px;
+      height: 360px;
+      opacity: .25;
+      background: linear-gradient(145deg, #8B1A2A, #E8601A, #8B3A1A);
+      clip-path: polygon(10% 0%, 90% 5%, 100% 90%, 5% 100%)
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px
+    }
+
+    .hero-content .label {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 1s .3s forwards
+    }
+
+    .hero-content h1 {
+      font-size: clamp(44px, 5.5vw, 80px);
+      color: rgba(245, 240, 232, .95);
+      font-weight: 300;
+      line-height: 1.05;
+      opacity: 0;
+      animation: fadeUp 1.1s .5s forwards
+    }
+
+    .hero-content h1 em {
+      font-style: italic;
+      color: rgba(184, 134, 11, .9)
+    }
+
+    .hero-line {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin: 32px 0;
+      opacity: 0;
+      animation: fadeUp 1s .7s forwards
+    }
+
+    .hero-content p {
+      font-size: 16px;
+      line-height: 1.9;
+      color: rgba(245, 240, 232, .55);
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 1s .9s forwards
+    }
+
+    /* Involvement Options */
+    .involve-section {
+      padding: 100px 60px;
+      background: var(--ivory)
+    }
+
+    .section-line {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin-top: 20px
+    }
+
+    .involve-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 64px;
+      background: var(--border)
+    }
+
+    .involve-card {
+      background: var(--bg);
+      padding: 52px 40px;
+      border-top: 3px solid transparent;
+      transition: border-color .3s, transform .3s;
+      cursor: none;
+      text-decoration: none;
+      color: inherit;
+      display: block
+    }
+
+    .involve-card:hover {
+      border-color: var(--emerald);
+      transform: translateY(-5px)
+    }
+
+    .involve-icon {
+      margin-bottom: 28px
+    }
+
+    .involve-icon svg {
+      width: 36px;
+      height: 36px;
+      stroke: var(--emerald);
+      fill: none;
+      stroke-width: 1.2
+    }
+
+    .involve-card h3 {
+      font-size: 24px;
+      margin-bottom: 16px
+    }
+
+    .involve-card p {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-muted)
+    }
+
+    .involve-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      margin-top: 24px
+    }
+
+    .involve-cta::after {
+      content: '→';
+      transition: transform .3s
+    }
+
+    .involve-card:hover .involve-cta::after {
+      transform: translateX(5px)
+    }
+
+    /* Contact + Form */
+    .contact-section {
+      padding: 100px 60px
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 100px;
+      align-items: start
+    }
+
+    .contact-info .label {
+      display: block;
+      margin-bottom: 16px
+    }
+
+    .contact-info h2 {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 300;
+      margin-bottom: 28px
+    }
+
+    .section-line2 {
+      width: 40px;
+      height: 1px;
+      background: var(--gold);
+      margin-bottom: 40px
+    }
+
+    .contact-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 28px
+    }
+
+    .contact-item {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start
+    }
+
+    .contact-item-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--emerald-pale);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .contact-item-icon svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--emerald);
+      fill: none;
+      stroke-width: 1.5
+    }
+
+    .contact-item-label {
+      font-size: 10px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px
+    }
+
+    .contact-item-value {
+      font-size: 14px;
+      color: var(--text)
+    }
+
+    .contact-social {
+      margin-top: 44px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border)
+    }
+
+    .contact-social p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px
+    }
+
+    .social-links {
+      display: flex;
+      gap: 12px
+    }
+
+    .social-link {
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      text-decoration: none;
+      color: var(--text-muted);
+      transition: all .3s
+    }
+
+    .social-link:hover {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff
+    }
+
+    /* Form */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .form-label {
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--text-muted)
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      font-family: 'Jost', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      outline: none;
+      transition: border-color .3s;
+      width: 100%
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--emerald)
+    }
+
+    .form-textarea {
+      min-height: 140px;
+      resize: vertical
+    }
+
+    .form-submit {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      padding: 18px 44px;
+      font-size: 11px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      cursor: none;
+      font-family: 'Jost', sans-serif;
+      transition: background .3s;
+      align-self: flex-start
+    }
+
+    .form-submit:hover {
+      background: var(--emerald-light)
+    }
+
+    .form-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px
+    }
+
+    /* Support Mission */
+    .support-section {
+      background: var(--text);
+      padding: 100px 60px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .support-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(0, 77, 64, .3) 0%, transparent 70%)
+    }
+
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      position: relative;
+      z-index: 2
+    }
+
+    .support-text .label {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 16px
+    }
+
+    .support-text h2 {
+      font-size: clamp(30px, 3.2vw, 46px);
+      color: rgba(245, 240, 232, .95);
+      font-weight: 300;
+      margin-bottom: 28px;
+      line-height: 1.1
+    }
+
+    .support-text h2 em {
+      font-style: italic;
+      color: rgba(184, 134, 11, .9)
+    }
+
+    .support-text p {
+      font-size: 15px;
+      line-height: 1.9;
+      color: rgba(245, 240, 232, .5);
+      margin-bottom: 16px
+    }
+
+    .support-actions {
+      display: flex;
+      gap: 16px;
+      margin-top: 36px;
+      flex-wrap: wrap
+    }
+
+    .btn-gold {
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: var(--gold);
+      padding: 16px 36px;
+      text-decoration: none;
+      transition: all .3s
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-light, #d4a017)
+    }
+
+    .btn-outline-white {
+      font-size: 11px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(245, 240, 232, .7);
+      background: transparent;
+      padding: 16px 36px;
+      text-decoration: none;
+      border: 1px solid rgba(245, 240, 232, .25);
+      transition: all .3s
+    }
+
+    .btn-outline-white:hover {
+      border-color: rgba(245, 240, 232, .7);
+      color: rgba(245, 240, 232, .9)
+    }
+
+    .support-visual {
+      aspect-ratio: 4/5;
+      background: linear-gradient(145deg, #1A3A1A 0%, #2A5A2A 25%, #4A8A4A 45%, #2A5830 70%, #0A2010 100%);
+      position: relative
+    }
+
+    .support-visual-badge {
+      position: absolute;
+      top: 24px;
+      left: 24px;
+      background: rgba(0, 0, 0, .7);
+      color: rgba(245, 240, 232, .8);
+      padding: 16px 20px;
+      backdrop-filter: blur(4px)
+    }
+
+    .support-visual-badge-label {
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold)
+    }
+
+    .support-visual-badge-text {
+      font-family: 'IM Fell English', serif;
+      font-size: 18px;
+      margin-top: 4px
+    }
+
+    /* FAQ */
+    .faq-section {
+      padding: 100px 60px;
+      background: var(--ivory)
+    }
+
+    .faq-header {
+      margin-bottom: 60px
+    }
+
+    .faq-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px
+    }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: none
+    }
+
+    .faq-q {
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-family: 'IM Fell English', serif;
+      transition: background .3s
+    }
+
+    .faq-q:hover {
+      background: var(--emerald-pale)
+    }
+
+    .faq-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      transition: transform .3s
+    }
+
+    .faq-icon svg {
+      width: 20px;
+      height: 20px;
+      stroke: var(--emerald);
+      fill: none;
+      stroke-width: 1.5
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg)
+    }
+
+    .faq-a {
+      padding: 0 28px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .4s ease, padding .3s;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-muted)
+    }
+
+    .faq-item.open .faq-a {
+      max-height: 200px;
+      padding: 0 28px 24px
+    }
+
+    footer {
+      background: var(--text);
+      color: rgba(245, 240, 232, .5);
+      padding: 80px 60px 40px
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      padding-bottom: 60px;
+      border-bottom: 1px solid rgba(245, 240, 232, .08)
+    }
+
+    .footer-brand p {
+      font-size: 13px;
+      line-height: 1.8;
+      color: rgba(245, 240, 232, .4);
+      margin-top: 16px
+    }
+
+    .footer-col h4 {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .footer-col ul li a {
+      font-size: 13px;
+      color: rgba(245, 240, 232, .45);
+      text-decoration: none;
+      transition: color .3s
+    }
+
+    .footer-col ul li a:hover {
+      color: rgba(245, 240, 232, .85)
+    }
+
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 36px
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      color: rgba(245, 240, 232, .25);
+      letter-spacing: .05em
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 24px
+    }
+
+    .footer-socials a {
+      font-size: 11px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(245, 240, 232, .35);
+      text-decoration: none;
+      transition: color .3s
+    }
+
+    .footer-socials a:hover {
+      color: var(--gold)
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(28px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .9s ease, transform .9s ease
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-40px);
+      transition: opacity .9s ease, transform .9s ease
+    }
+
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0)
+    }
+
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(40px);
+      transition: opacity .9s ease, transform .9s ease
+    }
+
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0)
+    }
+
+    .reveal-delay-1 {
+      transition-delay: .1s
+    }
+
+    .reveal-delay-2 {
+      transition-delay: .2s
+    }
+
+    .reveal-delay-3 {
+      transition-delay: .3s
+    }
+
+    .reveal-delay-4 {
+      transition-delay: .4s
+    }
+  </style>
+</head>
+
+<body>
+  <div class="loader" id="loader"></div>
+  <div class="page-exit" id="pageExit"></div>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <nav>
+    <a href="index.html" class="nav-logo">T<span>erma</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="collection.html">Collections</a></li>
+      <li><a href="artists.html">Artists</a></li>
+      <li><a href="about-art.html">About Art</a></li>
+      <li><a href="atelier.html">Atelier</a></li>
+      <li><a href="blog.html">Blog</a></li>
+    </ul>
+    <a href="get-involved.html" class="nav-cta active">Get Involved</a>
+  </nav>
+
+  <div class="page-hero">
+    <div class="hero-bg"></div>
+    <div class="hero-visual"></div>
+    <div class="hero-content">
+      <span class="label">Join · Commission · Support · Connect</span>
+      <h1>Become Part<br>of <em>Terma</em></h1>
+      <div class="hero-line"></div>
+      <p>There are many ways to be part of what we are building — as a collector, a patron, a cultural advocate, or
+        simply someone who believes Bhutanese art deserves a global stage.</p>
+    </div>
+  </div>
+
+  <!-- Ways to Get Involved -->
+  <section class="involve-section">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="reveal">
+        <span class="label" style="display:block;margin-bottom:14px">How You Can Participate</span>
+        <h2 style="font-size:clamp(34px,3.5vw,52px);font-weight:300">Join Our Community</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="involve-grid">
+        <a href="#contact" class="involve-card reveal reveal-delay-1">
+          <div class="involve-icon"><svg viewBox="0 0 24 24">
+              <path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" />
+              <polyline points="16 7 12 3 8 7" />
+            </svg></div>
+          <h3>Collect a Work</h3>
+          <p>Begin or expand your collection with an authenticated Bhutanese masterwork. Each piece comes with full
+            provenance documentation and our personal curatorial guidance through every step of acquisition.</p>
+          <span class="involve-cta">Browse Collection</span>
+        </a>
+        <a href="#contact" class="involve-card reveal reveal-delay-2">
+          <div class="involve-icon"><svg viewBox="0 0 24 24">
+              <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg></div>
+          <h3>Commission a Work</h3>
+          <p>Work directly with a Terma master artisan to create a piece made entirely for you — your preferred deity,
+            your dimensions, your materials. A commission is the deepest possible form of collecting.</p>
+          <span class="involve-cta">Start a Commission</span>
+        </a>
+        <a href="#contact" class="involve-card reveal reveal-delay-3">
+          <div class="involve-icon"><svg viewBox="0 0 24 24">
+              <path
+                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg></div>
+          <h3>Support the Mission</h3>
+          <p>Become a Terma patron and directly fund the next generation of Bhutanese artisans. Patronage supports
+            training programs, workshop infrastructure, and the preservation of endangered art forms within the Zorig
+            Chusum tradition.</p>
+          <span class="involve-cta">Become a Patron</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact-section" id="contact">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="contact-grid">
+        <div class="contact-info reveal-left">
+          <span class="label">Reach Out to Us</span>
+          <h2>We Would Love<br>to Hear From You</h2>
+          <div class="section-line2"></div>
+          <div class="contact-detail">
+            <div class="contact-item">
+              <div class="contact-item-icon"><svg viewBox="0 0 24 24">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg></div>
+              <div>
+                <div class="contact-item-label">Email</div>
+                <div class="contact-item-value">hello@terma.bt</div>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-icon"><svg viewBox="0 0 24 24">
+                  <path
+                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.65-1.65a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg></div>
+              <div>
+                <div class="contact-item-label">Phone & WhatsApp</div>
+                <div class="contact-item-value">+975 2 323 XXX</div>
+              </div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-icon"><svg viewBox="0 0 24 24">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg></div>
+              <div>
+                <div class="contact-item-label">Address</div>
+                <div class="contact-item-value">Norzin Lam, Thimphu<br>Bhutan 11001</div>
+              </div>
+            </div>
+          </div>
+          <div class="contact-social">
+            <p>Follow our journey on social media</p>
+            <div class="social-links"><a href="#" class="social-link">Instagram</a><a href="#"
+                class="social-link">Facebook</a><a href="#" class="social-link">Pinterest</a></div>
+          </div>
+        </div>
+        <div class="reveal-right">
+          <div class="contact-form">
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input"
+                  placeholder="Alexandra"></div>
+              <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input"
+                  placeholder="Müller"></div>
+            </div>
+            <div class="form-group"><label class="form-label">Email Address</label><input type="email"
+                class="form-input" placeholder="hello@example.com"></div>
+            <div class="form-group"><label class="form-label">Subject</label>
+              <select class="form-select">
+                <option value="">Select a topic</option>
+                <option>I want to acquire a work</option>
+                <option>Commission enquiry</option>
+                <option>Artisan partnership</option>
+                <option>Press & media</option>
+                <option>Philanthropy & patronage</option>
+                <option>Visit Bhutan with Terma</option>
+                <option>Other enquiry</option>
+              </select>
+            </div>
+            <div class="form-group"><label class="form-label">Your Message</label><textarea class="form-textarea"
+                placeholder="Tell us about yourself and how you'd like to be involved with Terma..."></textarea></div>
+            <button class="form-submit">Send Message</button>
+            <p class="form-note">We respond to all enquiries within 24 hours.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Support Mission -->
+  <section class="support-section">
+    <div class="support-bg"></div>
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="support-grid">
+        <div class="support-text reveal-left">
+          <span class="label">Philanthropy</span>
+          <h2>Support Our <em>Mission</em><br>for Cultural Preservation</h2>
+          <p>The Terma Artisan Fund supports young Bhutanese artists entering the rigorous training programmes required
+            to master the Zorig Chusum arts. Without investment, many of these traditions face the risk of disappearing
+            within a generation.</p>
+          <p>Your patronage directly funds: three-year apprenticeships with master artisans, material grants for
+            training work, workshop infrastructure in rural Bhutan, and documentation of endangered techniques.</p>
+          <div class="support-actions"><a href="#contact" class="btn-gold">Become a Patron</a><a href="#contact"
+              class="btn-outline-white">Learn More</a></div>
+        </div>
+        <div class="reveal-right">
+          <div class="support-visual">
+            <div class="support-visual-badge">
+              <div class="support-visual-badge-label">Artisan Fund</div>
+              <div class="support-visual-badge-text">Supporting 12 apprentices in 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq-section">
+    <div style="max-width:1280px;margin:0 auto">
+      <div class="faq-header reveal"><span class="label" style="display:block;margin-bottom:14px">Common
+          Questions</span>
+        <h2 style="font-size:clamp(30px,3.2vw,46px);font-weight:300">Frequently Asked Questions</h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="faq-cols">
+        <div class="faq-item">
+          <div class="faq-q"><span>Do you ship internationally?</span><span class="faq-icon"><svg viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg></span></div>
+          <div class="faq-a">Yes, we ship to all countries. All works are insured, professionally packed with acid-free
+            materials, and shipped via specialist art freight companies. Full tracking and insurance are included in
+            every shipment.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q"><span>Can I visit Bhutan to see the artisans?</span><span class="faq-icon"><svg
+                viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg></span></div>
+          <div class="faq-a">For major collectors and patrons, we curate private visits to Bhutan including studio
+            tours, monastery visits, and cultural immersions. Please contact us to discuss — these are extraordinarily
+            special experiences.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q"><span>What payment methods do you accept?</span><span class="faq-icon"><svg
+                viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg></span></div>
+          <div class="faq-a">We accept all major credit cards, PayPal, Stripe, and bank transfer. For high-value works,
+            we offer instalment plans on request. All transactions are processed securely with full encryption.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q"><span>Is my purchase tax-deductible as a donation?</span><span class="faq-icon"><svg
+                viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg></span></div>
+          <div class="faq-a">Art purchases are not tax-deductible, but Artisan Fund donations may be depending on your
+            jurisdiction. Contact us for more information — our team can advise based on your country of residence.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand"><a href="index.html" class="nav-logo" style="color:rgba(245,240,232,.9)">T<span
+            style="color:var(--gold)">erma</span></a>
+        <p>Luxury Bhutanese traditional arts and crafts. The sacred thirteen art forms of Zorig Chusum, curated for the
+          world's most discerning collectors.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="collection.html">Collections</a></li>
+          <li><a href="artists.html">Artists</a></li>
+          <li><a href="about-art.html">About Art</a></li>
+          <li><a href="atelier.html">Atelier</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Collect</h4>
+        <ul>
+          <li><a href="#">New Arrivals</a></li>
+          <li><a href="#">Thangka Paintings</a></li>
+          <li><a href="#">Sculptures</a></li>
+          <li><a href="#">Textiles</a></li>
+          <li><a href="#">Exclusive Access</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping</a></li>
+          <li><a href="#">Authentication</a></li>
+          <li><a href="get-involved.html">Contact</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Terma. All rights reserved. Kingdom of Bhutan.</p>
+      <div class="footer-socials"><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">Pinterest</a></div>
+    </div>
+  </footer>
+  <script>
+    window.addEventListener('load', () => { setTimeout(() => document.getElementById('loader').classList.add('hidden'), 300) });
+    const cursor = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px' });
+    function animateRing() { rx += (mx - rx) * .12; ry += (my - ry) * .12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing) }
+    animateRing();
+    document.querySelectorAll('a,button,.involve-card,.faq-item,.social-link').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; cursor.style.background = 'var(--gold)'; ring.style.width = '60px'; ring.style.height = '60px' });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursor.style.background = 'var(--emerald)'; ring.style.width = '36px'; ring.style.height = '36px' });
+    });
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.querySelector('.faq-q').addEventListener('click', () => {
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!isOpen) item.classList.add('open');
+      });
+    });
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible') }), { threshold: .1, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(el => observer.observe(el));
+    // Page-exit transition
+    document.querySelectorAll('a[href]').forEach(link => {
+      link.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || this.getAttribute('target') === '_blank') return;
+        e.preventDefault();
+        document.getElementById('pageExit').classList.add('active');
+        setTimeout(() => { window.location.href = href }, 460);
+      });
+    });
+  </script>
+</body>
+
+</html>

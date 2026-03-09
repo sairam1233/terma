@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karma Tshering — Lhazo Master · Terma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@300;400;500&family=Jost:wght@100;200;300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --emerald: #004D40;
+      --emerald-light: #006655;
+      --emerald-pale: #e8f0ee;
+      --gold: #B8860B;
+      --gold-light: #d4a017;
+      --ivory: #F9F7F4;
+      --bg: #FFFFFF;
+      --text: #1A1A1A;
+      --text-muted: #6B6B6B;
+      --border: #E8E4DF;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; cursor: none; }
+    h1, h2, h3, h4 { font-family: 'IM Fell English', serif; font-weight: 400; line-height: 1.15; }
+    .label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+
+    /* Cursor */
+    .cursor { position: fixed; width: 10px; height: 10px; background: var(--emerald); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s ease, background .3s; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid var(--emerald); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s; opacity: .6; }
+
+    /* Loader */
+    .loader { position: fixed; inset: 0; background: #060e0c; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity .7s ease, visibility .7s ease; pointer-events: none; }
+    .loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo { font-family: 'Cinzel', serif; font-size: 30px; letter-spacing: .12em; color: rgba(245,240,232,.9); text-align: center; }
+    .loader-logo span { color: var(--gold); }
+    .loader-sub { font-size: 9px; letter-spacing: .35em; text-transform: uppercase; color: rgba(245,240,232,.3); margin-top: 10px; text-align: center; }
+    .loader-bar-wrap { width: 80px; height: 1px; background: rgba(255,255,255,.08); margin: 22px auto 0; overflow: hidden; }
+    .loader-bar { height: 100%; background: var(--gold); width: 0; animation: loaderBar .9s ease .2s forwards; }
+    @keyframes loaderBar { to { width: 80px; } }
+
+    /* Page Exit */
+    .page-exit { position: fixed; inset: 0; background: #060e0c; z-index: 8888; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .page-exit.active { opacity: 1; pointer-events: all; }
+
+    /* ── NAV (transparent → scrolled white) ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 28px 60px;
+      transition: background .5s, padding .5s, border-color .5s, backdrop-filter .5s;
+      border-bottom: 1px solid transparent;
+    }
+    .nav-logo { font-family: 'Cinzel', serif; font-size: 26px; letter-spacing: .08em; color: rgba(245,240,232,.92); text-decoration: none; transition: color .5s; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 44px; list-style: none; }
+    .nav-links a { font-size: 12px; letter-spacing: .15em; text-transform: uppercase; color: rgba(245,240,232,.7); text-decoration: none; position: relative; padding-bottom: 3px; transition: color .5s; }
+    .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gold); transition: width .3s, background .5s; }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .nav-links a.active { color: rgba(245,240,232,.95); }
+    .nav-utils { display: flex; gap: 24px; align-items: center; }
+    .nav-cart { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(245,240,232,.65); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color .5s; }
+    .nav-cart-count { background: var(--gold); color: #fff; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 9px; }
+    .nav-cta { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--bg); background: var(--emerald); padding: 12px 28px; text-decoration: none; transition: background .3s; }
+    .nav-cta:hover { background: var(--emerald-light); }
+    nav.scrolled { background: rgba(255,255,255,.97); backdrop-filter: blur(14px); padding: 18px 60px; border-bottom: 1px solid var(--border); }
+    nav.scrolled .nav-logo { color: var(--text); }
+    nav.scrolled .nav-logo span { color: var(--emerald); }
+    nav.scrolled .nav-links a { color: var(--text); }
+    nav.scrolled .nav-links a.active { color: var(--emerald); }
+    nav.scrolled .nav-links a::after { background: var(--emerald); }
+    nav.scrolled .nav-cart { color: var(--emerald); }
+
+    /* ── HERO ── */
+    .profile-hero {
+      position: relative; height: 100vh; min-height: 680px;
+      display: flex; align-items: flex-end; overflow: hidden;
+    }
+    .profile-hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 18% 45%, rgba(0,77,64,.32) 0%, transparent 55%),
+        radial-gradient(ellipse at 82% 22%, rgba(184,134,11,.18) 0%, transparent 48%),
+        radial-gradient(ellipse at 50% 95%, rgba(0,77,64,.12) 0%, transparent 45%),
+        linear-gradient(165deg, #060e0c 0%, #0d1f1a 22%, #152e24 48%, #09180f 74%, #040b08 100%);
+    }
+    .hero-glow-1 { position: absolute; width: 550px; height: 550px; border-radius: 50%; background: radial-gradient(circle, rgba(0,77,64,.28) 0%, transparent 70%); left: -80px; top: 15%; filter: blur(90px); animation: gd1 13s ease-in-out infinite; }
+    .hero-glow-2 { position: absolute; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle, rgba(184,134,11,.2) 0%, transparent 70%); right: 8%; top: 8%; filter: blur(75px); animation: gd2 17s ease-in-out infinite; }
+    .hero-glow-3 { position: absolute; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(0,102,85,.14) 0%, transparent 70%); left: 42%; bottom: -40px; filter: blur(80px); animation: gd3 20s ease-in-out infinite; }
+    @keyframes gd1 { 0%,100%{transform:translate(0,0) scale(1)} 33%{transform:translate(45px,-35px) scale(1.1)} 66%{transform:translate(-25px,20px) scale(.94)} }
+    @keyframes gd2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-55px,45px) scale(1.15)} }
+    @keyframes gd3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(28px,-36px)} }
+
+    /* Mandala ring decoration */
+    .hero-mandala {
+      position: absolute; right: 8%; top: 50%; transform: translateY(-50%);
+      width: 460px; height: 460px; border-radius: 50%; pointer-events: none;
+      box-shadow:
+        0 0 0 1px rgba(184,134,11,.22),
+        0 0 0 28px rgba(184,134,11,.06),
+        0 0 0 56px rgba(184,134,11,.04),
+        0 0 0 90px rgba(184,134,11,.025),
+        0 0 0 130px rgba(184,134,11,.015),
+        0 0 0 175px rgba(184,134,11,.008);
+      opacity: 0; animation: mandalaFade 2s ease 1s forwards;
+    }
+    @keyframes mandalaFade { to { opacity: 1; } }
+
+    /* Art panel */
+    .hero-panel {
+      position: absolute; right: 15%; top: 50%; transform: translateY(-50%) rotate(2deg);
+      width: 260px; height: 360px;
+      background: linear-gradient(155deg, #1A0808 0%, #3D1810 18%, #6B2C15 38%, #9B4A25 58%, #5C2010 78%, #1A0808 100%);
+      clip-path: polygon(1% 0%, 94% 2%, 100% 94%, 2% 100%);
+      box-shadow: 0 40px 100px rgba(0,0,0,.55), 0 0 0 1px rgba(184,134,11,.12);
+      opacity: 0; animation: panelIn 1.9s cubic-bezier(.16,1,.3,1) .7s forwards;
+    }
+    .hero-panel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.6)); }
+    .hero-panel-accent {
+      position: absolute; right: 21%; top: 58%; transform: translateY(-50%) rotate(-1.8deg);
+      width: 140px; height: 200px;
+      background: linear-gradient(145deg, rgba(184,134,11,.38) 0%, rgba(184,134,11,.14) 50%, rgba(139,58,26,.28) 100%);
+      clip-path: polygon(5% 0%, 100% 6%, 95% 100%, 0% 94%);
+      opacity: 0; animation: panelIn2 1.5s cubic-bezier(.16,1,.3,1) 1.1s forwards;
+    }
+    @keyframes panelIn { from{opacity:0;transform:translateY(-50%) rotate(2deg) translateX(80px)} to{opacity:1;transform:translateY(-50%) rotate(2deg) translateX(0)} }
+    @keyframes panelIn2 { from{opacity:0;transform:translateY(-50%) rotate(-1.8deg) translateX(40px)} to{opacity:.5;transform:translateY(-50%) rotate(-1.8deg) translateX(0)} }
+
+    /* Particles */
+    .hero-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .particle { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: var(--gold); opacity: 0; animation: pFloat linear infinite; }
+    .particle:nth-child(1){left:8%;animation-duration:16s;animation-delay:0s}
+    .particle:nth-child(2){left:22%;animation-duration:21s;animation-delay:3.5s;width:1px;height:1px}
+    .particle:nth-child(3){left:40%;animation-duration:18s;animation-delay:7s}
+    .particle:nth-child(4){left:58%;animation-duration:23s;animation-delay:2s;width:1px;height:1px}
+    .particle:nth-child(5){left:74%;animation-duration:15s;animation-delay:5s}
+    .particle:nth-child(6){left:32%;animation-duration:25s;animation-delay:9s;width:1px;height:1px}
+    .particle:nth-child(7){left:52%;animation-duration:19s;animation-delay:1s}
+    .particle:nth-child(8){left:86%;animation-duration:17s;animation-delay:6s;width:1px;height:1px}
+    @keyframes pFloat { 0%{transform:translateY(100vh) scale(0);opacity:0} 10%{opacity:.55;transform:translateY(80vh) scale(1)} 90%{opacity:.2} 100%{transform:translateY(-20vh) scale(.4);opacity:0} }
+
+    /* Hero content */
+    .profile-hero-content { position: relative; z-index: 2; padding: 0 80px 100px; max-width: 760px; }
+    .hero-eyebrow {
+      font-size: 10px; letter-spacing: .4em; text-transform: uppercase; color: var(--gold);
+      display: flex; align-items: center; gap: 18px; margin-bottom: 24px;
+      opacity: 0; animation: fadeUp 1s ease .3s forwards;
+    }
+    .hero-eyebrow::before { content: ''; width: 30px; height: 1px; background: linear-gradient(to right, transparent, var(--gold)); }
+    .hero-name {
+      font-family: 'IM Fell English', serif;
+      font-size: clamp(60px, 8.5vw, 118px); font-weight: 300;
+      color: rgba(245,240,232,.94); line-height: .92; letter-spacing: -.02em;
+      opacity: 0; animation: fadeUp 1.2s ease .5s forwards;
+    }
+    .hero-name em {
+      font-style: italic;
+      background: linear-gradient(135deg, #e0ac20, #B8860B, #f0d060, #B8860B);
+      background-size: 200% 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      animation: goldShimmer 7s ease infinite;
+    }
+    @keyframes goldShimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+    .hero-title { font-size: 15px; letter-spacing: .1em; color: rgba(245,240,232,.46); margin-top: 22px; font-weight: 300; opacity: 0; animation: fadeUp 1s ease .8s forwards; }
+    .hero-rule { width: 50px; height: 1px; background: linear-gradient(to right, var(--gold), transparent); margin: 28px 0; opacity: 0; animation: fadeUp 1s ease 1s forwards; }
+    .hero-tags { display: flex; gap: 10px; flex-wrap: wrap; opacity: 0; animation: fadeUp .9s ease 1.1s forwards; }
+    .hero-tag { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; border: 1px solid rgba(184,134,11,.35); color: rgba(184,134,11,.7); padding: 8px 16px; }
+    .hero-fade { position: absolute; bottom: 0; left: 0; right: 0; height: 50px; background: linear-gradient(to top, var(--bg), transparent); z-index: 3; }
+
+    /* Breadcrumb */
+    .breadcrumb { padding: 18px 80px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .breadcrumb-inner { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .06em; color: var(--text-muted); }
+    .breadcrumb-inner a { color: var(--text-muted); text-decoration: none; transition: color .3s; }
+    .breadcrumb-inner a:hover { color: var(--emerald); }
+    .breadcrumb-sep { opacity: .35; }
+
+    /* ── BIO SECTION ── */
+    .bio-section { padding: 120px 80px; background: var(--bg); }
+    .bio-grid { display: grid; grid-template-columns: 400px 1fr; gap: 100px; align-items: start; max-width: 1280px; margin: 0 auto; }
+
+    /* Portrait */
+    .portrait-frame { position: relative; }
+    .portrait-ornament-tl { position: absolute; top: -16px; left: -16px; width: 64px; height: 64px; border-top: 1px solid var(--gold); border-left: 1px solid var(--gold); opacity: .5; z-index: 2; }
+    .portrait-ornament-br { position: absolute; bottom: 60px; right: -16px; width: 64px; height: 64px; border-bottom: 1px solid var(--gold); border-right: 1px solid var(--gold); opacity: .5; z-index: 2; }
+    .portrait-img {
+      width: 100%; aspect-ratio: 3/4;
+      background: linear-gradient(160deg, #1A0808 0%, #3D1810 18%, #6B2C15 38%, #9B4A28 58%, #5C2010 78%, #1A0808 100%);
+      position: relative; overflow: hidden;
+    }
+    .portrait-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.6)); }
+    .portrait-name-label { position: absolute; bottom: 28px; left: 28px; z-index: 2; }
+    .portrait-name-main { font-family: 'IM Fell English', serif; font-size: 30px; color: rgba(245,240,232,.9); font-weight: 300; line-height: 1.1; }
+    .portrait-name-sub { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-top: 6px; }
+    .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--border); border-top: none; }
+    .stat-item { padding: 22px 16px; text-align: center; border-right: 1px solid var(--border); }
+    .stat-item:last-child { border-right: none; }
+    .stat-num { font-family: 'IM Fell English', serif; font-size: 34px; color: var(--emerald); font-weight: 300; line-height: 1; }
+    .stat-label { font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); margin-top: 5px; }
+    .craft-tag { display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; border: 1px solid var(--emerald-pale); border-top: none; color: var(--emerald); padding: 14px 20px; background: var(--emerald-pale); }
+    .craft-dot { width: 6px; height: 6px; background: var(--emerald); border-radius: 50%; flex-shrink: 0; }
+
+    /* Bio text */
+    .bio-eyebrow { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 18px; }
+    .bio-heading { font-size: clamp(30px, 3.2vw, 48px); font-weight: 300; line-height: 1.12; margin-bottom: 26px; }
+    .bio-rule { width: 40px; height: 1px; background: var(--gold); margin-bottom: 36px; }
+    .bio-text p { font-size: 16px; line-height: 1.9; color: var(--text-muted); margin-bottom: 20px; font-weight: 300; }
+
+    /* Pull quote */
+    .bio-pull { margin: 48px 0; padding: 34px 40px 34px 44px; border-left: 3px solid var(--gold); background: var(--ivory); position: relative; }
+    .bio-pull-mark { font-family: 'IM Fell English', serif; font-size: 90px; color: var(--gold); opacity: .15; position: absolute; top: -8px; left: 18px; line-height: 1; pointer-events: none; }
+    .bio-pull-text { font-family: 'IM Fell English', serif; font-size: 21px; font-style: italic; line-height: 1.55; color: var(--text); position: relative; z-index: 1; }
+    .bio-pull-attr { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); margin-top: 16px; }
+
+    /* Credentials */
+    .credentials { margin-top: 50px; }
+    .cred-heading { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 24px; display: block; }
+    .cred-list { display: flex; flex-direction: column; gap: 18px; }
+    .cred-item { display: flex; align-items: flex-start; gap: 16px; }
+    .cred-icon { width: 30px; height: 30px; background: var(--emerald-pale); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+    .cred-icon svg { width: 13px; height: 13px; stroke: var(--emerald); fill: none; stroke-width: 2.5; }
+    .cred-text strong { font-family: 'Jost', sans-serif; font-weight: 400; font-size: 14px; color: var(--text); display: block; margin-bottom: 3px; }
+    .cred-text span { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+    /* ── PHILOSOPHY ── */
+    .philosophy {
+      background: #080f0d; padding: 140px 80px;
+      position: relative; overflow: hidden;
+    }
+    .philosophy-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 28% 52%, rgba(0,77,64,.32) 0%, transparent 58%),
+        radial-gradient(ellipse at 76% 28%, rgba(184,134,11,.12) 0%, transparent 52%);
+    }
+    .philosophy-inner { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; text-align: center; }
+    .philosophy-pill {
+      display: inline-flex; align-items: center; gap: 18px;
+      font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold);
+      margin-bottom: 52px;
+    }
+    .philosophy-pill::before, .philosophy-pill::after { content: ''; width: 36px; height: 1px; }
+    .philosophy-pill::before { background: linear-gradient(to right, transparent, var(--gold)); }
+    .philosophy-pill::after { background: linear-gradient(to left, transparent, var(--gold)); }
+    .philosophy-mark { font-family: 'IM Fell English', serif; font-size: 130px; color: var(--gold); opacity: .1; line-height: .55; display: block; margin-bottom: 28px; }
+    .philosophy-quote { font-family: 'IM Fell English', serif; font-size: clamp(24px, 3.2vw, 40px); font-style: italic; color: rgba(245,240,232,.88); line-height: 1.52; font-weight: 300; }
+    .philosophy-quote em { font-style: italic; background: linear-gradient(135deg, #d4a017, #B8860B, #e8c84a, #B8860B); background-size: 200% 200%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: goldShimmer 7s ease infinite; }
+    .philosophy-vr { width: 1px; height: 50px; background: linear-gradient(to bottom, var(--gold), transparent); margin: 40px auto; }
+    .philosophy-attr { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(245,240,232,.3); }
+
+    /* ── WORKS ── */
+    .works-section { padding: 120px 80px; background: #0e1a15; position: relative; overflow: hidden; }
+    .works-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 30%, rgba(0,77,64,.22) 0%, transparent 52%); }
+    .works-inner { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; }
+    .works-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 56px; }
+    .works-header .label { color: var(--gold); }
+    .works-header h2 { font-size: clamp(30px, 3.8vw, 50px); color: rgba(245,240,232,.9); font-weight: 300; margin-top: 10px; }
+    .works-header-rule { width: 40px; height: 1px; background: var(--gold); margin-top: 18px; }
+    .works-all-link { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(245,240,232,.45); text-decoration: none; display: flex; align-items: center; gap: 10px; transition: color .3s; flex-shrink: 0; }
+    .works-all-link::after { content: '→'; font-size: 14px; transition: transform .3s; }
+    .works-all-link:hover { color: var(--gold); }
+    .works-all-link:hover::after { transform: translateX(5px); }
+    .works-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    .work-card { position: relative; overflow: hidden; cursor: none; text-decoration: none; color: inherit; display: block; }
+    .work-card-img { aspect-ratio: 3/4; transition: transform .8s ease; position: relative; }
+    .work-card:hover .work-card-img { transform: scale(1.07); }
+    .wc1 { background: linear-gradient(155deg, #3A1A1A 0%, #8B2A1A 30%, #C04020 55%, #7A3018 78%, #2A1010 100%); }
+    .wc2 { background: linear-gradient(145deg, #1A2A3A 0%, #2A5080 30%, #4A80B0 55%, #305070 78%, #0A1A2A 100%); }
+    .wc3 { background: linear-gradient(150deg, #1A3A1A 0%, #3A6028 30%, #6A9A40 55%, #3A7020 78%, #1A2A0A 100%); }
+    .wc4 { background: linear-gradient(145deg, #3A2A1A 0%, #7A5020 30%, #B08020 55%, #706018 78%, #2A1E08 100%); }
+    .work-card-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.08) 52%, transparent 100%); }
+    .work-card-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 26px 22px; z-index: 2; transform: translateY(8px); transition: transform .4s ease; }
+    .work-card:hover .work-card-info { transform: translateY(0); }
+    .work-card-cat { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+    .work-card-title { font-family: 'IM Fell English', serif; font-size: 18px; color: rgba(245,240,232,.9); font-weight: 300; line-height: 1.2; }
+    .work-card-price { font-size: 12px; color: rgba(245,240,232,.45); margin-top: 7px; }
+    .work-card-view { font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-top: 12px; opacity: 0; transition: opacity .3s; }
+    .work-card:hover .work-card-view { opacity: 1; }
+
+    /* ── TIMELINE ── */
+    .timeline-section { padding: 120px 80px; background: var(--ivory); }
+    .timeline-inner { max-width: 860px; margin: 0 auto; }
+    .timeline-header { margin-bottom: 80px; }
+    .timeline-header .label { display: block; margin-bottom: 14px; }
+    .timeline-header h2 { font-size: clamp(28px, 3.2vw, 44px); font-weight: 300; }
+    .timeline-header-rule { width: 40px; height: 1px; background: var(--gold); margin-top: 18px; }
+    .timeline { position: relative; padding-left: 56px; }
+    .timeline::before { content: ''; position: absolute; left: 17px; top: 8px; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--gold) 0%, rgba(184,134,11,.15) 100%); }
+    .timeline-item { position: relative; margin-bottom: 60px; }
+    .timeline-item:last-child { margin-bottom: 0; }
+    .timeline-dot { position: absolute; left: -44px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--ivory); border: 2px solid var(--gold); }
+    .timeline-year { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    .timeline-event { font-family: 'IM Fell English', serif; font-size: 22px; color: var(--text); font-weight: 300; margin-bottom: 10px; line-height: 1.25; }
+    .timeline-desc { font-size: 14px; line-height: 1.85; color: var(--text-muted); }
+
+    /* ── COMMISSION CTA ── */
+    .commission-cta { background: var(--emerald); padding: 130px 80px; text-align: center; position: relative; overflow: hidden; }
+    .commission-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(184,134,11,.18) 0%, transparent 58%); }
+    .commission-inner { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+    .commission-pill { display: inline-flex; align-items: center; gap: 16px; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: rgba(184,134,11,.8); margin-bottom: 30px; }
+    .commission-pill::before, .commission-pill::after { content: ''; width: 28px; height: 1px; background: rgba(184,134,11,.38); }
+    .commission-cta h2 { font-size: clamp(30px, 3.8vw, 52px); color: rgba(245,240,232,.95); font-weight: 300; line-height: 1.15; margin-bottom: 22px; }
+    .commission-cta h2 em { font-style: italic; color: var(--gold-light); }
+    .commission-cta p { font-size: 16px; line-height: 1.85; color: rgba(245,240,232,.5); font-weight: 300; margin-bottom: 50px; }
+    .commission-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-ivory { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--text); background: rgba(245,240,232,.95); padding: 17px 46px; text-decoration: none; transition: all .3s; }
+    .btn-ivory:hover { background: #fff; }
+    .btn-ghost { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(245,240,232,.65); background: transparent; padding: 17px 46px; text-decoration: none; border: 1px solid rgba(245,240,232,.22); transition: all .3s; }
+    .btn-ghost:hover { border-color: var(--gold-light); color: var(--gold-light); }
+
+    /* ── MORE ARTISTS ── */
+    .more-section { padding: 120px 80px; background: var(--bg); }
+    .more-inner { max-width: 1280px; margin: 0 auto; }
+    .more-header { margin-bottom: 60px; }
+    .more-header .label { display: block; margin-bottom: 14px; }
+    .more-header h2 { font-size: clamp(26px, 2.8vw, 40px); font-weight: 300; }
+    .more-header-rule { width: 40px; height: 1px; background: var(--gold); margin-top: 16px; }
+    .more-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .more-card { text-decoration: none; color: inherit; display: block; cursor: none; }
+    .more-card-img { aspect-ratio: 4/5; overflow: hidden; position: relative; margin-bottom: 20px; }
+    .more-card-fill { width: 100%; height: 100%; transition: transform .7s ease; }
+    .more-card:hover .more-card-fill { transform: scale(1.05); }
+    .mc1 { background: linear-gradient(155deg, #1A2A4A, #305090, #5080C0, #204080, #0A1530); }
+    .mc2 { background: linear-gradient(150deg, #2A1A4A, #5030A0, #8060C0, #4040A0, #100820); }
+    .mc3 { background: linear-gradient(160deg, #1A3A1A, #386030, #609050, #386030, #102010); }
+    .more-card-craft { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+    .more-card-name { font-family: 'IM Fell English', serif; font-size: 26px; font-weight: 300; margin-bottom: 10px; }
+    .more-card-desc { font-size: 13px; line-height: 1.75; color: var(--text-muted); margin-bottom: 14px; }
+    .more-card-link { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--emerald); text-decoration: none; }
+    .more-card-link::after { content: '→'; transition: transform .3s; }
+    .more-card:hover .more-card-link::after { transform: translateX(4px); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--text); color: rgba(245,240,232,.5); padding: 80px 60px 40px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; padding-bottom: 60px; border-bottom: 1px solid rgba(245,240,232,.08); }
+    .footer-brand p { font-size: 13px; line-height: 1.8; color: rgba(245,240,232,.38); margin-top: 16px; }
+    .footer-col h4 { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-col ul li a { font-size: 13px; color: rgba(245,240,232,.42); text-decoration: none; transition: color .3s; }
+    .footer-col ul li a:hover { color: rgba(245,240,232,.82); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 36px; }
+    .footer-copy { font-size: 11px; color: rgba(245,240,232,.22); letter-spacing: .05em; }
+    .footer-socials { display: flex; gap: 24px; }
+    .footer-socials a { font-size: 11px; letter-spacing: .15em; text-transform: uppercase; color: rgba(245,240,232,.32); text-decoration: none; transition: color .3s; }
+    .footer-socials a:hover { color: var(--gold); }
+
+    /* Reveal animations */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal-left.visible { opacity: 1; transform: translateX(0); }
+    .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal-right.visible { opacity: 1; transform: translateX(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .22s; }
+    .reveal-delay-3 { transition-delay: .34s; }
+    .reveal-delay-4 { transition-delay: .46s; }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="page-exit" id="pageExit"></div>
+
+  <!-- NAV -->
+  <nav id="mainNav">
+    <a href="index.html" class="nav-logo">T<span>erma</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="collection.html">Collections</a></li>
+      <li><a href="artists.html" class="active">Artists</a></li>
+      <li><a href="about-art.html">About Art</a></li>
+      <li><a href="atelier.html">Atelier</a></li>
+      <li><a href="blog.html">Blog</a></li>
+    </ul>
+    <div class="nav-utils">
+      <a href="cart.html" class="nav-cart">Cart <span class="nav-cart-count">2</span></a>
+      <a href="get-involved.html" class="nav-cta">Get Involved</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="profile-hero">
+    <div class="profile-hero-bg"></div>
+    <div class="hero-glow-1"></div>
+    <div class="hero-glow-2"></div>
+    <div class="hero-glow-3"></div>
+    <div class="hero-mandala"></div>
+    <div class="hero-panel"></div>
+    <div class="hero-particles">
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+    </div>
+    <div class="profile-hero-content">
+      <div class="hero-eyebrow">Master Painter · Zorig Chusum</div>
+      <h1 class="hero-name">Karma<br><em>Tshering</em></h1>
+      <p class="hero-title">Lhazo · Sacred Thangka Painting · Thimphu, Bhutan</p>
+      <div class="hero-rule"></div>
+      <div class="hero-tags">
+        <span class="hero-tag">30+ Years Practice</span>
+        <span class="hero-tag">40 Major Works</span>
+        <span class="hero-tag">12 Countries</span>
+        <span class="hero-tag">7th Generation</span>
+      </div>
+    </div>
+    <div class="hero-fade"></div>
+  </section>
+
+  <!-- BREADCRUMB -->
+  <div class="breadcrumb">
+    <div class="breadcrumb-inner">
+      <a href="index.html">Home</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="artists.html">Artists</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Karma Tshering</span>
+    </div>
+  </div>
+
+  <!-- ── BIO SECTION ── -->
+  <section class="bio-section">
+    <div class="bio-grid">
+
+      <!-- Portrait -->
+      <div class="reveal-left">
+        <div class="portrait-frame">
+          <div class="portrait-img">
+            <div class="portrait-name-label">
+              <div class="portrait-name-main">Karma<br>Tshering</div>
+              <div class="portrait-name-sub">Lhazo Master</div>
+            </div>
+          </div>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-item">
+            <div class="stat-num">30+</div>
+            <div class="stat-label">Years</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">40</div>
+            <div class="stat-label">Works</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">12</div>
+            <div class="stat-label">Countries</div>
+          </div>
+        </div>
+        <div class="craft-tag">
+          <span class="craft-dot"></span>
+          Lhazo · Sacred Thangka Painting
+        </div>
+      </div>
+
+      <!-- Bio Text -->
+      <div class="reveal-right">
+        <span class="bio-eyebrow">Biography</span>
+        <h2 class="bio-heading">A Painter Who Has Never Made a <em>Casual Brushstroke</em></h2>
+        <div class="bio-rule"></div>
+        <div class="bio-text">
+          <p>Karma Tshering was born in Thimphu in 1968, the seventh generation of a family of Thangka painters. He began studying under his grandfather at the age of seven, learning first how to read the sacred proportions — the iconometric grid that has governed Bhutanese sacred painting for over a thousand years, unchanged.</p>
+          <p>By twelve, he was grinding his own pigments from raw lapis lazuli, malachite, and vermillion. By twenty, he had completed his first solo Thangka — a work that now hangs in the permanent collection of the National Museum of Bhutan in Paro, acquired as one of the youngest living artistic submissions in the museum's history.</p>
+          <p>In over thirty years of practice, he has created fewer than forty major works. Each requires between three and eighteen months. He recites mantras throughout the painting process, believing the prayers enter the image and transform it from a beautiful object into a sacred vessel.</p>
+        </div>
+
+        <div class="bio-pull">
+          <div class="bio-pull-mark">&ldquo;</div>
+          <p class="bio-pull-text">When I paint, I am not painting for a collector. I am painting for the deity who will inhabit the image. The collector is the custodian — the deity is the resident. This distinction changes everything about how I work.</p>
+          <div class="bio-pull-attr">— Karma Tshering, Thimphu, 2024</div>
+        </div>
+
+        <div class="bio-text">
+          <p>His materials are entirely traditional. No synthetic pigments have ever touched his canvas. The deep blue of the sky in his paintings is genuine lapis lazuli from Afghanistan, ground by hand over hours. The green is malachite. Gold outlines are applied with a brush made of a single cat whisker — techniques unchanged since the 17th century.</p>
+        </div>
+
+        <div class="credentials">
+          <span class="cred-heading">Recognition & Collections</span>
+          <div class="cred-list">
+            <div class="cred-item">
+              <div class="cred-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="cred-text">
+                <strong>National Museum of Bhutan, Paro</strong>
+                <span>Solo Thangka acquired for permanent collection, 1988. First work donated by a living artist under 25.</span>
+              </div>
+            </div>
+            <div class="cred-item">
+              <div class="cred-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="cred-text">
+                <strong>Works held across 12 countries</strong>
+                <span>Private collections in Germany, Switzerland, the United Kingdom, USA, South Korea, and Japan.</span>
+              </div>
+            </div>
+            <div class="cred-item">
+              <div class="cred-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="cred-text">
+                <strong>Seventh-generation practitioner</strong>
+                <span>Lineage traced to 18th-century Thimphu. The family school has served the Royal Court since 1754.</span>
+              </div>
+            </div>
+            <div class="cred-item">
+              <div class="cred-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="cred-text">
+                <strong>UNESCO Living Heritage designation</strong>
+                <span>Named among Bhutan's living custodians of Zorig Chusum by the Royal Textile Academy, 2019.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── PHILOSOPHY ── -->
+  <section class="philosophy">
+    <div class="philosophy-bg"></div>
+    <div class="philosophy-inner">
+      <div class="philosophy-pill reveal">The Artist's Philosophy</div>
+      <span class="philosophy-mark reveal">&ldquo;</span>
+      <p class="philosophy-quote reveal">A painting is not finished when the last brushstroke is made. It is finished when the last prayer is recited over it. Until then, it is only <em>pigment on cloth</em>. After — it is something else entirely.</p>
+      <div class="philosophy-vr reveal"></div>
+      <div class="philosophy-attr reveal">— Karma Tshering · On the nature of sacred painting</div>
+    </div>
+  </section>
+
+  <!-- ── WORKS ── -->
+  <section class="works-section">
+    <div class="works-bg"></div>
+    <div class="works-inner">
+      <div class="works-header reveal">
+        <div>
+          <span class="label">The Collection</span>
+          <h2>Selected Works</h2>
+          <div class="works-header-rule"></div>
+        </div>
+        <a href="collection.html" class="works-all-link">Browse Full Collection</a>
+      </div>
+      <div class="works-grid">
+        <a href="artwork.html" class="work-card reveal reveal-delay-1" style="text-decoration:none;color:inherit;">
+          <div class="work-card-img wc1">
+            <div class="work-card-overlay"></div>
+            <div class="work-card-info">
+              <div class="work-card-cat">Lhazo · 2023–2024</div>
+              <div class="work-card-title">Vajradhara Thangka in Union</div>
+              <div class="work-card-price">USD 4,800</div>
+              <div class="work-card-view">View Artwork →</div>
+            </div>
+          </div>
+        </a>
+        <a href="artwork.html" class="work-card reveal reveal-delay-2" style="text-decoration:none;color:inherit;">
+          <div class="work-card-img wc2">
+            <div class="work-card-overlay"></div>
+            <div class="work-card-info">
+              <div class="work-card-cat">Lhazo · 2022</div>
+              <div class="work-card-title">Blue Tara Mandala</div>
+              <div class="work-card-price">USD 2,200</div>
+              <div class="work-card-view">View Artwork →</div>
+            </div>
+          </div>
+        </a>
+        <a href="artwork.html" class="work-card reveal reveal-delay-3" style="text-decoration:none;color:inherit;">
+          <div class="work-card-img wc3">
+            <div class="work-card-overlay"></div>
+            <div class="work-card-info">
+              <div class="work-card-cat">Lhazo · 2021</div>
+              <div class="work-card-title">Forest Deity Panel</div>
+              <div class="work-card-price">USD 1,800</div>
+              <div class="work-card-view">View Artwork →</div>
+            </div>
+          </div>
+        </a>
+        <a href="artwork.html" class="work-card reveal reveal-delay-4" style="text-decoration:none;color:inherit;">
+          <div class="work-card-img wc4">
+            <div class="work-card-overlay"></div>
+            <div class="work-card-info">
+              <div class="work-card-cat">Lhazo · 2020–2021</div>
+              <div class="work-card-title">Cosmic Mandala VII</div>
+              <div class="work-card-price">USD 5,600</div>
+              <div class="work-card-view">View Artwork →</div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIMELINE ── -->
+  <section class="timeline-section">
+    <div class="timeline-inner">
+      <div class="timeline-header reveal">
+        <span class="label">A Life in Art</span>
+        <h2>The Journey of a Master</h2>
+        <div class="timeline-header-rule"></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">1968</div>
+          <div class="timeline-event">Born into a Painter's House</div>
+          <div class="timeline-desc">Born in Thimphu, the seventh child of a seventh-generation painting family. His grandfather painted the ceiling of Tango Monastery. His great-grandfather worked the inner sanctum of Punakha Dzong.</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">1975 · Age 7</div>
+          <div class="timeline-event">First Lesson — Proportions Before Pigments</div>
+          <div class="timeline-desc">Training began not with a brush, but with a copper rod and the iconometric grid — the geometric scaffold governing every deity's sacred proportions. His grandfather required three years of grid study before the first pigment was mixed.</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">1980 · Age 12</div>
+          <div class="timeline-event">Mastery of Pigment Preparation</div>
+          <div class="timeline-desc">Began the traditional study of pigment preparation. Grinding lapis lazuli from raw Afghan stone takes four days per small jar. Learning the correct consistency — by feel, not measurement — requires years of silent repetition.</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">1988 · Age 20</div>
+          <div class="timeline-event">First Major Work Enters the National Museum</div>
+          <div class="timeline-desc">His first solo Thangka — a 100×140cm Guru Rinpoche in the Eight Manifestations — was acquired by the National Museum of Bhutan. One of the youngest living artists to enter the permanent collection.</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">1997–2005</div>
+          <div class="timeline-event">Works Enter European Collections</div>
+          <div class="timeline-desc">Through cultural diplomacy exhibitions by the Royal Government of Bhutan, works entered private collections in Germany, Switzerland, the United Kingdom, and France.</div>
+        </div>
+        <div class="timeline-item reveal">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2019</div>
+          <div class="timeline-event">UNESCO Living Heritage Recognition</div>
+          <div class="timeline-desc">Named by the Royal Textile Academy among Bhutan's living custodians of Zorig Chusum. One of eleven artists nationally awarded this designation.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── COMMISSION CTA ── -->
+  <section class="commission-cta">
+    <div class="commission-bg"></div>
+    <div class="commission-inner">
+      <div class="commission-pill reveal">Work With This Artist</div>
+      <h2 class="reveal">Commission a Work of <em>Sacred Art</em></h2>
+      <p class="reveal">Karma Tshering accepts a limited number of private commissions each year. A commissioned work is developed in full consultation — subject, iconography, scale, and dedication — over six to eighteen months. Each commission is accompanied by full documentation and a hand-signed certificate in English and Dzongkha.</p>
+      <div class="commission-btns reveal">
+        <a href="get-involved.html" class="btn-ivory">Begin a Commission</a>
+        <a href="collection.html" class="btn-ghost">Browse Available Works</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MORE ARTISTS ── -->
+  <section class="more-section">
+    <div class="more-inner">
+      <div class="more-header reveal">
+        <span class="label">The Terma Artisans</span>
+        <h2>More Master Artists</h2>
+        <div class="more-header-rule"></div>
+      </div>
+      <div class="more-grid">
+        <a href="artist-profile.html" class="more-card reveal reveal-delay-1" style="text-decoration:none;color:inherit;">
+          <div class="more-card-img"><div class="more-card-fill mc1"></div></div>
+          <div class="more-card-craft">Jimzo · Bronze Casting</div>
+          <div class="more-card-name">Dorji Wangchuk</div>
+          <p class="more-card-desc">Master of the lost-wax bronze casting tradition. His sculptures of Vajrayana deities follow iconometric specifications laid down eight centuries ago.</p>
+          <span class="more-card-link">View Profile</span>
+        </a>
+        <a href="artist-profile.html" class="more-card reveal reveal-delay-2" style="text-decoration:none;color:inherit;">
+          <div class="more-card-img"><div class="more-card-fill mc2"></div></div>
+          <div class="more-card-craft">Thagzo · Weaving</div>
+          <div class="more-card-name">Pema Choki</div>
+          <p class="more-card-desc">Weaver of Kishuthara silk — the ikat-dyed fabrics worn only at royal audiences and sacred festivals. Each length takes three months from first warp to last weft.</p>
+          <span class="more-card-link">View Profile</span>
+        </a>
+        <a href="artist-profile.html" class="more-card reveal reveal-delay-3" style="text-decoration:none;color:inherit;">
+          <div class="more-card-img"><div class="more-card-fill mc3"></div></div>
+          <div class="more-card-craft">Serzo · Goldsmithing</div>
+          <div class="more-card-name">Tenzin Namgay</div>
+          <p class="more-card-desc">Court goldsmith whose ritual objects are used in monasteries across Bhutan. Trained for seven years under the senior craftsman of Tashichho Dzong.</p>
+          <span class="more-card-link">View Profile</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo" style="color:rgba(245,240,232,.9)">T<span style="color:var(--gold)">erma</span></a>
+        <p>Luxury Bhutanese traditional arts and crafts. Showcasing the sacred thirteen art forms of Zorig Chusum to discerning collectors worldwide.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="collection.html">Collections</a></li>
+          <li><a href="artists.html">Artists</a></li>
+          <li><a href="about-art.html">About Art</a></li>
+          <li><a href="atelier.html">Atelier</a></li>
+          <li><a href="blog.html">Blog</a></li>
+          <li><a href="about.html">About Us</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Collect</h4>
+        <ul>
+          <li><a href="collection.html">New Arrivals</a></li>
+          <li><a href="collection.html">Thangka Paintings</a></li>
+          <li><a href="collection.html">Sculptures</a></li>
+          <li><a href="collection.html">Textiles</a></li>
+          <li><a href="collection.html">Ceramics</a></li>
+          <li><a href="collection.html">Exclusive Access</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Shipping & Returns</a></li>
+          <li><a href="#">Authentication</a></li>
+          <li><a href="#">Care Guide</a></li>
+          <li><a href="get-involved.html">Contact Us</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Terma. All rights reserved. Kingdom of Bhutan.</p>
+      <div class="footer-socials">
+        <a href="#">Instagram</a>
+        <a href="#">Facebook</a>
+        <a href="#">Pinterest</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => { setTimeout(() => document.getElementById('loader').classList.add('hidden'), 400); });
+
+    // Cursor
+    const cursor = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+    function animateRing() { rx += (mx - rx) * .12; ry += (my - ry) * .12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing); }
+    animateRing();
+    document.querySelectorAll('a, button, .work-card, .more-card').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; cursor.style.background = 'var(--gold)'; ring.style.width = '60px'; ring.style.height = '60px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursor.style.background = 'var(--emerald)'; ring.style.width = '36px'; ring.style.height = '36px'; });
+    });
+
+    // Nav scroll behavior
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 80) nav.classList.add('scrolled');
+      else nav.classList.remove('scrolled');
+    });
+
+    // Reveal on scroll
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: .1, rootMargin: '0px 0px -60px 0px' });
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
+
+    // Page exit transition
+    document.querySelectorAll('a[href]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || this.getAttribute('target') === '_blank') return;
+        e.preventDefault();
+        document.getElementById('pageExit').classList.add('active');
+        setTimeout(() => { window.location.href = href; }, 460);
+      });
+    });
+  </script>
+</body>
+</html>

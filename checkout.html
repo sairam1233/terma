@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Acquisition — Terma</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel:wght@300;400;500&family=Jost:wght@100;200;300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --emerald: #004D40;
+      --emerald-light: #006655;
+      --emerald-pale: #e8f0ee;
+      --gold: #B8860B;
+      --gold-light: #d4a017;
+      --ivory: #F9F7F4;
+      --bg: #FFFFFF;
+      --text: #1A1A1A;
+      --text-muted: #6B6B6B;
+      --border: #E8E4DF;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; cursor: none; }
+    h1, h2, h3, h4 { font-family: 'IM Fell English', serif; font-weight: 400; line-height: 1.15; }
+    .label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); }
+
+    /* Cursor */
+    .cursor { position: fixed; width: 10px; height: 10px; background: var(--emerald); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s ease, background .3s; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid var(--emerald); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s; opacity: .6; }
+
+    /* Loader */
+    .loader { position: fixed; inset: 0; background: #060e0c; z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity .7s ease, visibility .7s ease; pointer-events: none; }
+    .loader.hidden { opacity: 0; visibility: hidden; }
+    .loader-logo { font-family: 'Cinzel', serif; font-size: 30px; letter-spacing: .12em; color: rgba(245,240,232,.9); text-align: center; }
+    .loader-logo span { color: var(--gold); }
+    .loader-sub { font-size: 9px; letter-spacing: .35em; text-transform: uppercase; color: rgba(245,240,232,.3); margin-top: 10px; text-align: center; }
+    .loader-bar-wrap { width: 80px; height: 1px; background: rgba(255,255,255,.08); margin: 22px auto 0; overflow: hidden; }
+    .loader-bar { height: 100%; background: var(--gold); width: 0; animation: loaderBar .9s ease .2s forwards; }
+    @keyframes loaderBar { to { width: 80px; } }
+
+    /* Page Exit */
+    .page-exit { position: fixed; inset: 0; background: #060e0c; z-index: 8888; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .page-exit.active { opacity: 1; pointer-events: all; }
+
+    /* NAV (minimal for checkout) */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 60px; background: rgba(255,255,255,.97); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Cinzel', serif; font-size: 26px; letter-spacing: .08em; color: var(--text); text-decoration: none; }
+    .nav-logo span { color: var(--emerald); }
+    .nav-secure { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+    .nav-secure svg { width: 14px; height: 14px; stroke: var(--emerald); fill: none; stroke-width: 2; }
+    .nav-back { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 8px; transition: color .3s; }
+    .nav-back::before { content: '←'; }
+    .nav-back:hover { color: var(--emerald); }
+
+    /* ── PROGRESS STEPS ── */
+    .checkout-steps {
+      margin-top: 64px;
+      background: var(--ivory); border-bottom: 1px solid var(--border);
+      padding: 0 60px;
+    }
+    .steps-inner { display: flex; align-items: center; max-width: 1200px; margin: 0 auto; gap: 0; }
+    .step-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 22px 32px 22px 0;
+      position: relative;
+    }
+    .step-item::after {
+      content: '›';
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--border); font-size: 16px;
+    }
+    .step-item:last-child::after { display: none; }
+    .step-num {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 400; flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg); color: var(--text-muted);
+      transition: all .3s;
+    }
+    .step-item.done .step-num { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+    .step-item.active .step-num { background: var(--text); border-color: var(--text); color: #fff; }
+    .step-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+    .step-item.done .step-label { color: var(--emerald); }
+    .step-item.active .step-label { color: var(--text); }
+
+    /* ── CHECKOUT LAYOUT ── */
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr 440px;
+      gap: 0;
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: calc(100vh - 130px);
+      align-items: start;
+    }
+
+    /* LEFT: Form */
+    .checkout-form-wrap {
+      padding: 60px 64px 80px;
+      border-right: 1px solid var(--border);
+    }
+    .checkout-form-title {
+      font-family: 'IM Fell English', serif;
+      font-size: 34px; font-weight: 300; margin-bottom: 8px;
+    }
+    .checkout-form-subtitle { font-size: 14px; color: var(--text-muted); margin-bottom: 48px; line-height: 1.6; }
+
+    /* Form sections */
+    .form-section { margin-bottom: 52px; }
+    .form-section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    .form-section-num { width: 28px; height: 28px; background: var(--text); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+    .form-section-title { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--text); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-row.single { grid-template-columns: 1fr; }
+    .form-row.triple { grid-template-columns: 2fr 1fr 1fr; }
+    .form-field { display: flex; flex-direction: column; gap: 8px; }
+    .form-label { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+    .form-input, .form-select {
+      padding: 14px 16px; border: 1px solid var(--border);
+      font-family: 'Jost', sans-serif; font-size: 14px; color: var(--text);
+      background: var(--bg); outline: none; transition: border-color .3s, box-shadow .3s;
+      appearance: none; width: 100%;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(0,77,64,.06); }
+    .form-input::placeholder { color: var(--border); }
+    .form-select { background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='1 1 6 7 11 1' fill='none' stroke='%236B6B6B' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; cursor: none; }
+
+    /* Country select styling */
+    .form-field.focused .form-label { color: var(--emerald); }
+
+    /* Phone input with flag/code */
+    .phone-wrap { display: flex; gap: 0; }
+    .phone-code { flex-shrink: 0; padding: 14px 16px; border: 1px solid var(--border); border-right: none; font-size: 14px; color: var(--text-muted); background: var(--ivory); min-width: 80px; text-align: center; }
+    .phone-wrap .form-input { border-radius: 0; }
+
+    /* Shipping options */
+    .shipping-options { display: flex; flex-direction: column; gap: 12px; }
+    .shipping-option {
+      display: flex; align-items: center; gap: 16px;
+      padding: 18px 20px; border: 1px solid var(--border);
+      cursor: none; transition: border-color .3s, background .3s;
+      position: relative;
+    }
+    .shipping-option.selected { border-color: var(--emerald); background: var(--emerald-pale); }
+    .shipping-option-radio {
+      width: 18px; height: 18px; border: 2px solid var(--border); border-radius: 50%;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      transition: border-color .3s;
+    }
+    .shipping-option.selected .shipping-option-radio { border-color: var(--emerald); }
+    .shipping-option.selected .shipping-option-radio::after { content: ''; width: 8px; height: 8px; background: var(--emerald); border-radius: 50%; }
+    .shipping-option-info { flex: 1; }
+    .shipping-option-name { font-size: 14px; color: var(--text); }
+    .shipping-option-desc { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+    .shipping-option-price { font-size: 14px; color: var(--text); font-weight: 400; }
+    .shipping-note { font-size: 12px; color: var(--text-muted); margin-top: 14px; line-height: 1.65; padding: 14px 16px; background: var(--ivory); border-left: 2px solid var(--gold); }
+
+    /* Payment section */
+    .payment-methods { display: flex; gap: 12px; margin-bottom: 24px; }
+    .payment-method {
+      flex: 1; padding: 14px; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 12px; letter-spacing: .08em; color: var(--text-muted);
+      cursor: none; transition: border-color .3s;
+    }
+    .payment-method.selected { border-color: var(--emerald); color: var(--text); }
+    .payment-method svg { width: 20px; height: 14px; fill: currentColor; }
+    .card-input-wrap { position: relative; }
+    .card-input-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); display: flex; gap: 6px; }
+    .card-icon { width: 34px; height: 22px; border-radius: 3px; }
+    .card-icon.visa { background: #1A1F71; }
+    .card-icon.mc { background: linear-gradient(to right, #EB001B 40%, #F79E1B 60%); }
+    .card-icon.amex { background: #2E77BC; }
+    .security-note { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); margin-top: 16px; padding: 14px 16px; background: var(--ivory); border: 1px solid var(--border); }
+    .security-note svg { width: 16px; height: 16px; stroke: var(--emerald); fill: none; stroke-width: 2; flex-shrink: 0; }
+
+    /* Confirm button */
+    .confirm-section { margin-top: 44px; }
+    .btn-confirm {
+      width: 100%; padding: 20px; background: var(--text); color: rgba(245,240,232,.95);
+      border: none; font-family: 'Jost', sans-serif; font-size: 12px; letter-spacing: .22em;
+      text-transform: uppercase; cursor: none; transition: background .3s;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+    }
+    .btn-confirm:hover { background: var(--emerald); }
+    .btn-confirm svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .confirm-note { font-size: 11px; color: var(--text-muted); margin-top: 14px; text-align: center; line-height: 1.7; }
+    .confirm-note a { color: var(--emerald); text-decoration: none; }
+
+    /* RIGHT: Order Summary */
+    .checkout-summary {
+      padding: 60px 52px; background: var(--ivory);
+      position: sticky; top: 64px;
+    }
+    .summary-title { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 28px; }
+
+    /* Artwork item */
+    .summary-item { display: flex; gap: 18px; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--border); }
+    .summary-item-img {
+      width: 78px; height: 98px; flex-shrink: 0; position: relative;
+      background: linear-gradient(155deg, #3A1A1A 0%, #8B2A1A 30%, #C04020 55%, #7A3018 78%, #2A1010 100%);
+      overflow: hidden;
+    }
+    .summary-item-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,.4)); }
+    .summary-item-info { flex: 1; }
+    .summary-item-cat { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+    .summary-item-title { font-family: 'IM Fell English', serif; font-size: 16px; font-weight: 400; line-height: 1.25; margin-bottom: 6px; }
+    .summary-item-artist { font-size: 12px; color: var(--text-muted); }
+    .summary-item-dims { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+    .summary-item-price { font-size: 15px; color: var(--text); margin-top: 8px; }
+
+    /* Price breakdown */
+    .price-breakdown { margin-bottom: 24px; }
+    .price-line { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .price-line-label { font-size: 13px; color: var(--text-muted); }
+    .price-line-value { font-size: 13px; color: var(--text); }
+    .price-line.total { padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--border); }
+    .price-line.total .price-line-label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--text); }
+    .price-line.total .price-line-value { font-family: 'IM Fell English', serif; font-size: 22px; color: var(--text); }
+    .price-shipping-note { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: -8px; }
+
+    /* Trust badges */
+    .trust-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .trust-title { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 16px; }
+    .trust-badges { display: flex; flex-direction: column; gap: 12px; }
+    .trust-badge {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 16px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .trust-badge-icon { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--emerald-pale); border-radius: 50%; }
+    .trust-badge-icon svg { width: 15px; height: 15px; stroke: var(--emerald); fill: none; stroke-width: 2; }
+    .trust-badge-text strong { font-size: 12px; display: block; margin-bottom: 2px; color: var(--text); font-weight: 400; }
+    .trust-badge-text span { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+    /* Promo code */
+    .promo-section { margin-top: 24px; }
+    .promo-toggle { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--emerald); cursor: none; background: none; border: none; font-family: 'Jost', sans-serif; padding: 0; transition: opacity .3s; }
+    .promo-toggle svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; transition: transform .3s; }
+
+    /* ── FOOTER (minimal) ── */
+    .checkout-footer { background: var(--text); padding: 32px 60px; display: flex; align-items: center; justify-content: space-between; }
+    .checkout-footer-logo { font-family: 'Cinzel', serif; font-size: 20px; letter-spacing: .1em; color: rgba(245,240,232,.7); text-decoration: none; }
+    .checkout-footer-logo span { color: var(--gold); }
+    .checkout-footer-links { display: flex; gap: 24px; }
+    .checkout-footer-links a { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(245,240,232,.3); text-decoration: none; transition: color .3s; }
+    .checkout-footer-links a:hover { color: rgba(245,240,232,.7); }
+    .checkout-footer-secure { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .1em; color: rgba(245,240,232,.28); }
+    .checkout-footer-secure svg { width: 12px; height: 12px; stroke: rgba(245,240,232,.35); fill: none; stroke-width: 2; }
+
+    /* Animations */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(28px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: .1s; }
+    .reveal-delay-2 { transition-delay: .2s; }
+    .reveal-delay-3 { transition-delay: .3s; }
+    .reveal-delay-4 { transition-delay: .4s; }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="loader" id="loader">
+    <div>
+      <div class="loader-logo">T<span>erma</span></div>
+      <div class="loader-sub">Secure Checkout</div>
+      <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    </div>
+  </div>
+  <div class="page-exit" id="pageExit"></div>
+
+  <!-- MINIMAL NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">T<span>erma</span></a>
+    <div class="nav-secure">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Secure Acquisition
+    </div>
+    <a href="cart.html" class="nav-back">Return to Cart</a>
+  </nav>
+
+  <!-- ── PROGRESS STEPS ── -->
+  <div class="checkout-steps">
+    <div class="steps-inner">
+      <div class="step-item done">
+        <div class="step-num">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <span class="step-label">Cart</span>
+      </div>
+      <div class="step-item active">
+        <div class="step-num">2</div>
+        <span class="step-label">Acquisition Details</span>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <span class="step-label">Payment</span>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <span class="step-label">Confirmation</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CHECKOUT LAYOUT ── -->
+  <div class="checkout-layout">
+
+    <!-- LEFT: Form -->
+    <div class="checkout-form-wrap">
+      <h1 class="checkout-form-title" style="opacity:0;animation:fadeUp .9s ease .2s forwards">Acquisition Details</h1>
+      <p class="checkout-form-subtitle" style="opacity:0;animation:fadeUp .9s ease .35s forwards">We handle every acquisition with the care it deserves. Your information is encrypted and never shared.</p>
+
+      <!-- 1: Contact -->
+      <div class="form-section reveal">
+        <div class="form-section-header">
+          <div class="form-section-num">1</div>
+          <div class="form-section-title">Contact Information</div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" placeholder="Alexander">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" placeholder="Beaumont">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-input" placeholder="a.beaumont@example.com">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Phone Number</label>
+            <div class="phone-wrap">
+              <div class="phone-code">+41</div>
+              <input type="tel" class="form-input" placeholder="796 000 000">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2: Shipping -->
+      <div class="form-section reveal">
+        <div class="form-section-header">
+          <div class="form-section-num">2</div>
+          <div class="form-section-title">Shipping Address</div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Country / Region</label>
+            <select class="form-select">
+              <option value="">Select country</option>
+              <option>Switzerland</option>
+              <option>Germany</option>
+              <option>United Kingdom</option>
+              <option>France</option>
+              <option>United States</option>
+              <option>Japan</option>
+              <option>South Korea</option>
+              <option>United Arab Emirates</option>
+              <option>Singapore</option>
+              <option>Australia</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Street Address</label>
+            <input type="text" class="form-input" placeholder="Bahnhofstrasse 24">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Apt, Suite, Building (optional)</label>
+            <input type="text" class="form-input" placeholder="">
+          </div>
+        </div>
+        <div class="form-row triple">
+          <div class="form-field">
+            <label class="form-label">City</label>
+            <input type="text" class="form-input" placeholder="Zurich">
+          </div>
+          <div class="form-field">
+            <label class="form-label">State / Canton</label>
+            <input type="text" class="form-input" placeholder="ZH">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Postal Code</label>
+            <input type="text" class="form-input" placeholder="8001">
+          </div>
+        </div>
+
+        <!-- Shipping Options -->
+        <div class="form-field" style="margin-top:24px;">
+          <div class="form-label" style="margin-bottom:14px;">Shipping Method</div>
+          <div class="shipping-options">
+            <div class="shipping-option">
+              <div class="shipping-option-radio"></div>
+              <div class="shipping-option-info">
+                <div class="shipping-option-name">Standard Insured Delivery</div>
+                <div class="shipping-option-desc">12–18 business days · LCL freight · Temperature-controlled</div>
+              </div>
+              <div class="shipping-option-price">Complimentary</div>
+            </div>
+            <div class="shipping-option selected">
+              <div class="shipping-option-radio"></div>
+              <div class="shipping-option-info">
+                <div class="shipping-option-name">Priority White Glove</div>
+                <div class="shipping-option-desc">5–8 business days · Art courier · Installation assistance available</div>
+              </div>
+              <div class="shipping-option-price">USD 280</div>
+            </div>
+          </div>
+          <div class="shipping-note">All works are museum-packed at the studio in Thimphu and insured for full acquisition value in transit. Import duties, if applicable, are calculated and communicated before dispatch.</div>
+        </div>
+      </div>
+
+      <!-- 3: Payment -->
+      <div class="form-section reveal">
+        <div class="form-section-header">
+          <div class="form-section-num">3</div>
+          <div class="form-section-title">Payment</div>
+        </div>
+        <div class="payment-methods">
+          <div class="payment-method selected">
+            <svg viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg"><rect width="38" height="24" rx="3" fill="#ECF0F1"/><text x="19" y="16" text-anchor="middle" font-family="Jost" font-size="8" fill="#1A1F71">VISA</text></svg>
+            Card
+          </div>
+          <div class="payment-method">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
+            Bank Transfer
+          </div>
+          <div class="payment-method">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Instalment
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Card Number</label>
+            <div class="card-input-wrap">
+              <input type="text" class="form-input" placeholder="0000  0000  0000  0000" style="padding-right:110px;">
+              <div class="card-input-icon">
+                <div class="card-icon visa"></div>
+                <div class="card-icon mc"></div>
+                <div class="card-icon amex"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Expiry Date</label>
+            <input type="text" class="form-input" placeholder="MM / YY">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Security Code</label>
+            <input type="text" class="form-input" placeholder="CVV">
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-field">
+            <label class="form-label">Name on Card</label>
+            <input type="text" class="form-input" placeholder="As it appears on the card">
+          </div>
+        </div>
+        <div class="security-note">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Your payment is encrypted with 256-bit SSL. Terma never stores card details.
+        </div>
+      </div>
+
+      <!-- CONFIRM -->
+      <div class="confirm-section reveal">
+        <button class="btn-confirm">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Confirm Acquisition — USD 5,080
+        </button>
+        <p class="confirm-note">By confirming, you agree to our <a href="#">Terms of Acquisition</a> and <a href="#">Privacy Policy</a>.<br>Your card will be charged only after artwork provenance documentation is verified.</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: Order Summary -->
+    <div class="checkout-summary">
+      <div class="summary-title">Order Summary</div>
+
+      <!-- Artwork -->
+      <div class="summary-item">
+        <div class="summary-item-img"></div>
+        <div class="summary-item-info">
+          <div class="summary-item-cat">Lhazo · Sacred Painting</div>
+          <div class="summary-item-title">Vajradhara Thangka in Union</div>
+          <div class="summary-item-artist">Karma Tshering · Thimphu</div>
+          <div class="summary-item-dims">120 × 180 cm · Mineral Pigments</div>
+          <div class="summary-item-price">USD 4,800</div>
+        </div>
+      </div>
+
+      <!-- Price Breakdown -->
+      <div class="price-breakdown">
+        <div class="price-line">
+          <span class="price-line-label">Artwork</span>
+          <span class="price-line-value">USD 4,800</span>
+        </div>
+        <div class="price-line">
+          <span class="price-line-label">Priority White Glove Shipping</span>
+          <span class="price-line-value">USD 280</span>
+        </div>
+        <div class="price-line">
+          <span class="price-line-label">Authentication & Certificate</span>
+          <span class="price-line-value">Included</span>
+        </div>
+        <div class="price-line">
+          <span class="price-line-label">Import Duties</span>
+          <span class="price-line-value" style="color:var(--text-muted)">Calculated at dispatch</span>
+        </div>
+        <div class="price-line total">
+          <span class="price-line-label">Total</span>
+          <span class="price-line-value">USD 5,080</span>
+        </div>
+        <p class="price-shipping-note">Excl. applicable import duties</p>
+      </div>
+
+      <!-- Trust Badges -->
+      <div class="trust-section">
+        <div class="trust-title">What Is Included</div>
+        <div class="trust-badges">
+          <div class="trust-badge">
+            <div class="trust-badge-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <div class="trust-badge-text">
+              <strong>Authenticated by Royal Textile Academy</strong>
+              <span>Full provenance documentation in English and Dzongkha, hand-signed by the artist.</span>
+            </div>
+          </div>
+          <div class="trust-badge">
+            <div class="trust-badge-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="trust-badge-text">
+              <strong>14 Months in Creation</strong>
+              <span>Natural mineral pigments, gold leaf on cotton canvas. Unique, unrepeatable work.</span>
+            </div>
+          </div>
+          <div class="trust-badge">
+            <div class="trust-badge-icon">
+              <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.68A2 2 0 012 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91A16 16 0 0015.09 17.91l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+            </div>
+            <div class="trust-badge-text">
+              <strong>White Glove Transit Included</strong>
+              <span>Museum crating at the studio. Full insurance at acquisition value. Custom clearance supported.</span>
+            </div>
+          </div>
+          <div class="trust-badge">
+            <div class="trust-badge-icon">
+              <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+            </div>
+            <div class="trust-badge-text">
+              <strong>Directly Supports the Artist</strong>
+              <span>Seventy percent of every acquisition goes directly to the artisan and their practice.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Promo -->
+      <div class="promo-section">
+        <button class="promo-toggle">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Apply a promo code
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MINIMAL FOOTER -->
+  <footer class="checkout-footer">
+    <a href="index.html" class="checkout-footer-logo">T<span>erma</span></a>
+    <div class="checkout-footer-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Acquisition</a>
+      <a href="get-involved.html">Contact</a>
+    </div>
+    <div class="checkout-footer-secure">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      256-bit SSL Encrypted
+    </div>
+  </footer>
+
+  <script>
+    window.addEventListener('load', () => { setTimeout(() => document.getElementById('loader').classList.add('hidden'), 400); });
+
+    // Cursor
+    const cursor = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+    function animateRing() { rx += (mx - rx) * .12; ry += (my - ry) * .12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing); }
+    animateRing();
+    document.querySelectorAll('a, button, .shipping-option, .payment-method').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; cursor.style.background = 'var(--gold)'; ring.style.width = '60px'; ring.style.height = '60px'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; cursor.style.background = 'var(--emerald)'; ring.style.width = '36px'; ring.style.height = '36px'; });
+    });
+
+    // Input focus ring cursor effect
+    document.querySelectorAll('.form-input, .form-select').forEach(el => {
+      el.addEventListener('mouseenter', () => { document.getElementById('cursor').style.transform = 'translate(-50%,-50%) scale(1)'; });
+    });
+
+    // Shipping option toggle
+    document.querySelectorAll('.shipping-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.shipping-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+      });
+    });
+
+    // Payment method toggle
+    document.querySelectorAll('.payment-method').forEach(pm => {
+      pm.addEventListener('click', () => {
+        document.querySelectorAll('.payment-method').forEach(p => p.classList.remove('selected'));
+        pm.classList.add('selected');
+      });
+    });
+
+    // Reveal
+    const observer = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: .05, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Page exit
+    document.querySelectorAll('a[href]').forEach(link => {
+      link.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript') || this.getAttribute('target') === '_blank') return;
+        e.preventDefault();
+        document.getElementById('pageExit').classList.add('active');
+        setTimeout(() => { window.location.href = href; }, 460);
+      });
+    });
+  </script>
+</body>
+</html>
